@@ -338,6 +338,10 @@ export interface Sweep {
    * Unticked by the analyst (1.2): used in no calculation.
    */
   exclusion?: Exclusion | null;
+  /**
+   * How its altitudes were obtained, when not from each ray's elevation (1.3).
+   */
+  altitude_source?: AltitudeSource | null;
   [k: string]: unknown;
 }
 /**
@@ -546,6 +550,40 @@ export interface Exclusion {
   note?: string | null;
   /**
    * The app that recorded it, e.g. 'Fenrir'.
+   */
+  by: string;
+  /**
+   * When it was recorded (UTC).
+   */
+  at: string;
+  [k: string]: unknown;
+}
+/**
+ * How a sweep's altitudes were obtained when not from each ray's elevation (1.3).
+ *
+ * Absent from a sweep, every pixel's altitude came from its own ray's
+ * elevation angle (the 4/3-Earth-radius model). Present, ``pixels`` of the
+ * sweep's pixels took their altitude another way.
+ */
+export interface AltitudeSource {
+  /**
+   * 'nominal_elevation' (recomputed from the sweep's fixed elevation angle, its rays' own elevations being impossible) or 'manual' (entered by the analyst).
+   */
+  method: "nominal_elevation" | "manual";
+  /**
+   * How many of the sweep's pixels it applies to.
+   */
+  pixels: number;
+  /**
+   * The entered height, metres above mean sea level (required for 'manual').
+   */
+  altitude_m?: number | null;
+  /**
+   * The analyst's or the app's note.
+   */
+  note?: string | null;
+  /**
+   * The app that recorded it, e.g. 'Gjallerhorn'.
    */
   by: string;
   /**

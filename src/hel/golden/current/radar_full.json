@@ -1,6 +1,6 @@
 {
   "contract": "hel.radar",
-  "contract_version": "1.2",
+  "contract_version": "1.3",
   "file_name": "RADAR_Example",
   "producer": {"name": "Gjallerhorn", "version": "1.0.0"},
   "sweeps": [
@@ -26,6 +26,14 @@
       "radar_latitude": 33.172,
       "radar_longitude": -86.770,
       "radar_altitude_m": 197.0,
+      "altitude_source": {
+        "method": "manual",
+        "pixels": 2,
+        "altitude_m": 9800.0,
+        "note": "Ray elevations unusable; height from the neighbouring sweep's blip.",
+        "by": "Gjallerhorn",
+        "at": "2026-11-04T12:00:00Z"
+      },
       "pixels": [
         {
           "pixel_lat": 33.5,

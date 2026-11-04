@@ -28,18 +28,22 @@ Version history:
   (H-006, with Fenrir F-027): a signature the analyst unticked, kept in
   the file for the archive and left out of every calculation until it is
   ticked again. The rule every reader follows is ``excluded_sweeps``.
+- **1.3** (2026-11-04): optional ``altitude_source`` on a sweep (H-008,
+  with Gjallerhorn G-019): its altitudes were recomputed from the sweep's
+  nominal elevation, or entered by the analyst, not taken from each ray's
+  own elevation.
 """
 
 from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.radar"
-CONTRACT_VERSION = "1.2"
+CONTRACT_VERSION = "1.3"
 SUPPORTED_MAJOR = 1
 
 # Canonical radar product names and their units. Every network's product is
@@ -226,6 +230,40 @@ class Exclusion(HelModel):
     at: UtcDatetime = Field(description="When it was recorded (UTC).")
 
 
+AltitudeMethod = Literal["nominal_elevation", "manual"]
+
+
+class AltitudeSource(HelModel):
+    """How a sweep's altitudes were obtained when not from each ray's elevation (1.3).
+
+    Absent from a sweep, every pixel's altitude came from its own ray's
+    elevation angle (the 4/3-Earth-radius model). Present, ``pixels`` of the
+    sweep's pixels took their altitude another way.
+    """
+
+    method: AltitudeMethod = Field(
+        description=(
+            "'nominal_elevation' (recomputed from the sweep's fixed elevation angle, "
+            "its rays' own elevations being impossible) or 'manual' (entered by the analyst)."
+        )
+    )
+    pixels: int = Field(ge=1, description="How many of the sweep's pixels it applies to.")
+    altitude_m: float | None = Field(
+        default=None,
+        description="The entered height, metres above mean sea level (required for 'manual').",
+    )
+    note: str | None = Field(default=None, description="The analyst's or the app's note.")
+    by: str = Field(min_length=1, description="The app that recorded it, e.g. 'Gjallerhorn'.")
+    at: UtcDatetime = Field(description="When it was recorded (UTC).")
+
+    @model_validator(mode="after")
+    def _manual_has_a_height(self) -> AltitudeSource:
+        """A manual source records the height entered."""
+        if self.method == "manual" and self.altitude_m is None:
+            raise ValueError("a manual altitude source needs altitude_m")
+        return self
+
+
 class Sweep(HelModel):
     """One radar sweep (one elevation scan) and its selected pixels."""
 
@@ -311,6 +349,10 @@ class Sweep(HelModel):
     )
     exclusion: Exclusion | None = Field(
         default=None, description="Unticked by the analyst (1.2): used in no calculation."
+    )
+    altitude_source: AltitudeSource | None = Field(
+        default=None,
+        description="How its altitudes were obtained, when not from each ray's elevation (1.3).",
     )
 
 

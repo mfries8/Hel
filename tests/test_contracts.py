@@ -182,6 +182,32 @@ def test_radar_exclusions_and_the_reader_rule() -> None:
     assert isinstance(old, RadarDocument) and excluded_sweeps(old) == set()
 
 
+def test_radar_altitude_source() -> None:
+    # 1.3 (H-008): a sweep whose altitudes were recomputed or entered says so.
+    data = _golden("current", "radar_full.json")
+    document, warnings = hel.validate(data)
+    assert isinstance(document, RadarDocument) and warnings == []
+    source = document.sweeps[0].altitude_source
+    assert source is not None and source.method == "manual" and source.altitude_m == 9800.0
+    data["sweeps"][0]["altitude_source"] = {
+        "method": "nominal_elevation", "pixels": 2, "by": "Gjallerhorn",
+        "at": "2026-11-04T12:00:00Z",
+    }  # fmt: skip
+    document, _ = hel.validate(data)
+    assert isinstance(document, RadarDocument)
+    assert document.sweeps[0].altitude_source is not None
+    assert document.sweeps[0].altitude_source.altitude_m is None
+    data["sweeps"][0]["altitude_source"]["method"] = "manual"  # no height entered
+    with pytest.raises(ContractValidationError, match="altitude_m"):
+        hel.validate(data)
+    data["sweeps"][0]["altitude_source"] |= {"method": "guessed", "altitude_m": 1.0}
+    with pytest.raises(ContractValidationError, match="method"):
+        hel.validate(data)
+    # A file without it (any 1.x) still validates.
+    old, _ = hel.validate(_golden("current", "radar_minimal.json"))
+    assert isinstance(old, RadarDocument) and old.sweeps[0].altitude_source is None
+
+
 def test_radar_requires_sweeps_and_pixel_geometry() -> None:
     data = _golden("current", "radar_minimal.json")
     empty = copy.deepcopy(data)

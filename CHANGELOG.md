@@ -3,6 +3,18 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 1.8.0 (2026-11-04)
+
+Contracts: `hel.radar` 1.3 (`hel.event` 1.0, `hel.seismo` 1.1,
+`hel.results` 1.4 unchanged).
+
+### Added
+
+- `hel.radar` 1.3 (H-008, with Gjallerhorn G-019): an optional
+  `altitude_source` on a sweep whose altitudes were recomputed from its
+  nominal elevation or entered by the analyst (method, pixel count, the
+  entered height, note, app, time). A manual source must give its height.
+
 ## 1.7.0 (2026-10-26)
 
 Contracts: `hel.results` 1.4 (`hel.event` 1.0, `hel.radar` 1.2, `hel.seismo`

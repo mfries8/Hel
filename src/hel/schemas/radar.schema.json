@@ -1,8 +1,69 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "hel.radar/1.2",
+  "$id": "hel.radar/1.3",
   "title": "RadarDocument",
   "$defs": {
+    "AltitudeSource": {
+      "additionalProperties": true,
+      "description": "How a sweep's altitudes were obtained when not from each ray's elevation (1.3).\n\nAbsent from a sweep, every pixel's altitude came from its own ray's\nelevation angle (the 4/3-Earth-radius model). Present, ``pixels`` of the\nsweep's pixels took their altitude another way.",
+      "properties": {
+        "method": {
+          "description": "'nominal_elevation' (recomputed from the sweep's fixed elevation angle, its rays' own elevations being impossible) or 'manual' (entered by the analyst).",
+          "enum": [
+            "nominal_elevation",
+            "manual"
+          ],
+          "type": "string"
+        },
+        "pixels": {
+          "description": "How many of the sweep's pixels it applies to.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "altitude_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The entered height, metres above mean sea level (required for 'manual')."
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The analyst's or the app's note."
+        },
+        "by": {
+          "description": "The app that recorded it, e.g. 'Gjallerhorn'.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "at": {
+          "description": "When it was recorded (UTC).",
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "pixels",
+        "by",
+        "at"
+      ],
+      "title": "AltitudeSource",
+      "type": "object"
+    },
     "Blip": {
       "additionalProperties": true,
       "description": "A group of pixels treated as one detection (Gjallerhorn G14).",
@@ -1081,6 +1142,18 @@
           ],
           "default": null,
           "description": "Unticked by the analyst (1.2): used in no calculation."
+        },
+        "altitude_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AltitudeSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "How its altitudes were obtained, when not from each ray's elevation (1.3)."
         }
       },
       "required": [

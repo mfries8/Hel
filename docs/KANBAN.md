@@ -12,6 +12,9 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-008` How a sweep's altitudes were obtained, `hel.radar` 1.3 (released
+  in v1.8.0; Gjallerhorn G-019 writes it).
+  Archive: [H-008](specs/done/H-008-radar-altitude-source.md)
 - `H-007` Approximate probability areas, `hel.results` 1.4 (released in
   v1.7.0; Fenrir F-029). Archive: [H-007](specs/done/H-007-approximate-areas.md)
 - `H-006` Unticked signatures in the radar contract, `hel.radar` 1.2
