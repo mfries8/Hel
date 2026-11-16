@@ -311,7 +311,7 @@ def test_results_require_the_fitted_terminus() -> None:
 
 
 def test_results_version_is_registered() -> None:
-    assert hel.CONTRACT_VERSIONS["hel.results"] == "1.4"
+    assert hel.CONTRACT_VERSIONS["hel.results"] == "1.5"
 
 
 def test_results_uncertainty_section() -> None:
@@ -333,6 +333,22 @@ def test_results_say_when_the_areas_are_approximate() -> None:
     assert isinstance(document, ResultsDocument) and document.uncertainty is not None
     note = document.uncertainty.fit_quality.approximate
     assert note is not None and "typical" in note
+
+
+def test_results_carry_the_decadal_series_areas() -> None:
+    # 1.5 (H-009): the decadal series' regions, its largest mass, the easy KMZ.
+    document, _ = hel.validate(_golden("current", "results_full.json"))
+    assert isinstance(document, ResultsDocument) and document.uncertainty is not None
+    u = document.uncertainty
+    assert u.largest_mass_kg == 10.0
+    assert [r.mass_kg for r in u.strewn_regions] == [1.0, None]
+    assert u.strewn_regions[0].probability == 0.5 and u.strewn_regions[0].outlines[0][0] == [
+        41.48,
+        -87.68,
+    ]
+    assert document.files.easy_kmz == "outputs/easy.kmz"
+    minimal, _ = hel.validate(_golden("current", "results_minimal.json"))
+    assert isinstance(minimal, ResultsDocument) and minimal.files.easy_kmz is None
 
 
 def test_results_list_the_excluded_signatures() -> None:

@@ -1433,6 +1433,10 @@ export interface OutputFiles {
    * The probability areas (1.1).
    */
   areas_geojson?: string | null;
+  /**
+   * The simplified KMZ: the strewn field by mass, and the flight paths (1.5).
+   */
+  easy_kmz?: string | null;
   [k: string]: unknown;
 }
 /**
@@ -1461,6 +1465,14 @@ export interface Uncertainty {
   blip_areas: BlipAreas[];
   regions: ProbabilityRegion[];
   search_grid?: SearchGrid | null;
+  /**
+   * The decadal series' regions over the whole strewn field (1.5): each mass's and all masses' (empty: not computed).
+   */
+  strewn_regions?: StrewnRegion[];
+  /**
+   * The decadal series' largest mass, kg (1.5).
+   */
+  largest_mass_kg?: number | null;
   /**
    * The wind ensemble (1.2); absent when the wind was not sampled.
    */
@@ -1657,6 +1669,32 @@ export interface SearchGridCell {
    * The cell's share of the fall's landings, 0-1.
    */
   probability: number;
+  [k: string]: unknown;
+}
+/**
+ * A highest-density region of the decadal series' landings (1.5).
+ *
+ * The decadal masses are flown from every Monte Carlo sample's terminus,
+ * whether or not the radar saw that mass, so these regions cover the whole
+ * strewn field.
+ */
+export interface StrewnRegion {
+  /**
+   * The decadal mass, kg; absent for all the series' masses pooled.
+   */
+  mass_kg?: number | null;
+  /**
+   * The probability it holds, 0-1.
+   */
+  probability: number;
+  /**
+   * Its area, km^2.
+   */
+  area_km2: number;
+  /**
+   * Its outlines, each a list of [latitude, longitude] points, degrees.
+   */
+  outlines: number[][][];
   [k: string]: unknown;
 }
 /**

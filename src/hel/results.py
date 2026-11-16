@@ -28,6 +28,10 @@ Version history:
 - **1.4** (2026-10-26): ``uncertainty.fit_quality.approximate``: why the
   areas are approximate (too few blips to measure the fit's error), or
   absent (H-007, with Fenrir F-029).
+- **1.5** (2026-11-16): the decadal series' areas over the whole strewn
+  field (``uncertainty.strewn_regions``) and the series' largest mass
+  (``uncertainty.largest_mass_kg``), and the easy KMZ
+  (``files.easy_kmz``; H-009, with Fenrir F-050 and F-051).
 """
 
 from __future__ import annotations
@@ -39,7 +43,7 @@ from pydantic import Field, field_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.results"
-CONTRACT_VERSION = "1.4"
+CONTRACT_VERSION = "1.5"
 SUPPORTED_MAJOR = 1
 
 AnalysisMode = Literal[
@@ -547,6 +551,26 @@ class ProbabilityRegion(HelModel):
     )
 
 
+class StrewnRegion(HelModel):
+    """A highest-density region of the decadal series' landings (1.5).
+
+    The decadal masses are flown from every Monte Carlo sample's terminus,
+    whether or not the radar saw that mass, so these regions cover the whole
+    strewn field.
+    """
+
+    mass_kg: float | None = Field(
+        default=None,
+        gt=0.0,
+        description="The decadal mass, kg; absent for all the series' masses pooled.",
+    )
+    probability: float = Field(gt=0.0, lt=1.0, description="The probability it holds, 0-1.")
+    area_km2: float = Field(ge=0.0, description="Its area, km^2.")
+    outlines: list[list[list[float]]] = Field(
+        description="Its outlines, each a list of [latitude, longitude] points, degrees."
+    )
+
+
 class SearchGridCell(HelModel):
     """One search-grid cell (1.1)."""
 
@@ -667,6 +691,18 @@ class Uncertainty(HelModel):
     blip_areas: list[BlipAreas]
     regions: list[ProbabilityRegion]
     search_grid: SearchGrid | None = None
+    strewn_regions: list[StrewnRegion] = Field(
+        default_factory=list,
+        description=(
+            "The decadal series' regions over the whole strewn field (1.5): each mass's "
+            "and all masses' (empty: not computed)."
+        ),
+    )
+    largest_mass_kg: float | None = Field(
+        default=None,
+        gt=0.0,
+        description="The decadal series' largest mass, kg (1.5).",
+    )
     wind: WindUncertainty | None = Field(
         default=None, description="The wind ensemble (1.2); absent when the wind was not sampled."
     )
@@ -688,6 +724,10 @@ class OutputFiles(HelModel):
         default=None, description="The probability areas for Google Earth (1.1)."
     )
     areas_geojson: str | None = Field(default=None, description="The probability areas (1.1).")
+    easy_kmz: str | None = Field(
+        default=None,
+        description="The simplified KMZ: the strewn field by mass, and the flight paths (1.5).",
+    )
 
 
 class ResultsDocument(HelModel):

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "hel.results/1.4",
+  "$id": "hel.results/1.5",
   "title": "ResultsDocument",
   "$defs": {
     "AnalysisInputs": {
@@ -1064,6 +1064,18 @@
           ],
           "default": null,
           "description": "The probability areas (1.1)."
+        },
+        "easy_kmz": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The simplified KMZ: the strewn field by mass, and the flight paths (1.5)."
         }
       },
       "required": [
@@ -1888,6 +1900,56 @@
       "title": "SearchRanges",
       "type": "object"
     },
+    "StrewnRegion": {
+      "additionalProperties": true,
+      "description": "A highest-density region of the decadal series' landings (1.5).\n\nThe decadal masses are flown from every Monte Carlo sample's terminus,\nwhether or not the radar saw that mass, so these regions cover the whole\nstrewn field.",
+      "properties": {
+        "mass_kg": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The decadal mass, kg; absent for all the series' masses pooled."
+        },
+        "probability": {
+          "description": "The probability it holds, 0-1.",
+          "exclusiveMaximum": 1.0,
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        "area_km2": {
+          "description": "Its area, km^2.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "outlines": {
+          "description": "Its outlines, each a list of [latitude, longitude] points, degrees.",
+          "items": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "probability",
+        "area_km2",
+        "outlines"
+      ],
+      "title": "StrewnRegion",
+      "type": "object"
+    },
     "Uncertainty": {
       "additionalProperties": true,
       "description": "Level 1 probability areas, search grid and error tables (1.1; Fenrir D19, D5a).",
@@ -1954,6 +2016,26 @@
             }
           ],
           "default": null
+        },
+        "strewn_regions": {
+          "description": "The decadal series' regions over the whole strewn field (1.5): each mass's and all masses' (empty: not computed).",
+          "items": {
+            "$ref": "#/$defs/StrewnRegion"
+          },
+          "type": "array"
+        },
+        "largest_mass_kg": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The decadal series' largest mass, kg (1.5)."
         },
         "wind": {
           "anyOf": [

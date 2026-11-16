@@ -3,6 +3,19 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 1.9.0 (2026-11-16)
+
+Contracts: `hel.results` 1.5 (`hel.event` 1.0, `hel.radar` 1.3,
+`hel.seismo` 1.1 unchanged).
+
+### Added
+
+- `hel.results` 1.5 (H-009, with Fenrir F-050 and F-051):
+  `uncertainty.strewn_regions`, the decadal series' 50 % and 90 % regions
+  over the whole strewn field (each mass's and all masses'), and
+  `uncertainty.largest_mass_kg`, the series' largest mass; and
+  `files.easy_kmz`, the simplified KMZ.
+
 ## 1.8.0 (2026-11-04)
 
 Contracts: `hel.radar` 1.3 (`hel.event` 1.0, `hel.seismo` 1.1,
