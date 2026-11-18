@@ -12,6 +12,9 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-010` Search ranges as searched, `hel.results` 1.6 (released in
+  v1.10.0; Fenrir F-064 writes it).
+  Archive: [H-010](specs/done/H-010-results-search-ranges-as-searched.md)
 - `H-009` The decadal series' areas and the easy KMZ, `hel.results` 1.5
   (released in v1.9.0; Fenrir F-050 and F-051 write them).
   Archive: [H-009](specs/done/H-009-results-decadal-series-areas.md)

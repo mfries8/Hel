@@ -311,7 +311,7 @@ def test_results_require_the_fitted_terminus() -> None:
 
 
 def test_results_version_is_registered() -> None:
-    assert hel.CONTRACT_VERSIONS["hel.results"] == "1.5"
+    assert hel.CONTRACT_VERSIONS["hel.results"] == "1.6"
 
 
 def test_results_uncertainty_section() -> None:
@@ -349,6 +349,22 @@ def test_results_carry_the_decadal_series_areas() -> None:
     assert document.files.easy_kmz == "outputs/easy.kmz"
     minimal, _ = hel.validate(_golden("current", "results_minimal.json"))
     assert isinstance(minimal, ResultsDocument) and minimal.files.easy_kmz is None
+
+
+def test_results_say_a_range_is_as_searched() -> None:
+    # 1.6 (H-010): the ranges as searched, marked so; older files leave it out.
+    document, _ = hel.validate(_golden("current", "results_full.json"))
+    assert isinstance(document, ResultsDocument) and document.inputs.search_ranges is not None
+    assert document.inputs.search_ranges.declination is not None
+    assert document.inputs.search_ranges.declination.as_searched is True
+    older = _golden("current", "results_full.json")
+    older["contract_version"] = "1.5"
+    for rng in older["inputs"]["search_ranges"].values():
+        rng.pop("as_searched")
+    document, _ = hel.validate(older)
+    assert isinstance(document, ResultsDocument) and document.inputs.search_ranges is not None
+    assert document.inputs.search_ranges.declination is not None
+    assert document.inputs.search_ranges.declination.as_searched is None
 
 
 def test_results_list_the_excluded_signatures() -> None:

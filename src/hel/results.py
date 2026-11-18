@@ -32,6 +32,9 @@ Version history:
   field (``uncertainty.strewn_regions``) and the series' largest mass
   (``uncertainty.largest_mass_kg``), and the easy KMZ
   (``files.easy_kmz``; H-009, with Fenrir F-050 and F-051).
+- **1.6** (2026-11-18): ``inputs.search_ranges.*.as_searched``: the range
+  is the one searched, clipped at the search's hard limits and with the
+  azimuth wrapping through north (H-010, with Fenrir F-064).
 """
 
 from __future__ import annotations
@@ -43,7 +46,7 @@ from pydantic import Field, field_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.results"
-CONTRACT_VERSION = "1.5"
+CONTRACT_VERSION = "1.6"
 SUPPORTED_MAJOR = 1
 
 AnalysisMode = Literal[
@@ -96,6 +99,17 @@ class SearchRange(HelModel):
         ge=0.0, description="Searched ± this much, in the value's unit (0 when fixed)."
     )
     fixed: bool = Field(description="True when the value was held fixed.")
+    as_searched: bool | None = Field(
+        default=None,
+        description=(
+            "True when centre and half_width are the range actually searched: altitude, "
+            "declination and speed clipped at the search's hard limits, and the azimuth "
+            "wrapping through north (its ends may lie past 0 or 360 degrees). Absent in "
+            "files written before hel.results 1.6 (Fenrir F-064), whose ranges are the "
+            "entered centre and half-width, which the search clipped (the azimuth at 0 "
+            "and 360 degrees too)."
+        ),
+    )
 
 
 class SearchRanges(HelModel):

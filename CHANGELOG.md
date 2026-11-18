@@ -3,6 +3,18 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 1.10.0 (2026-11-18)
+
+Contracts: `hel.results` 1.6 (`hel.event` 1.0, `hel.radar` 1.3,
+`hel.seismo` 1.1 unchanged).
+
+### Added
+
+- `hel.results` 1.6 (H-010, with Fenrir F-064):
+  `inputs.search_ranges.*.as_searched`, true when a range is the one
+  searched (clipped at the search's hard limits, the azimuth wrapping
+  through north).
+
 ## 1.9.0 (2026-11-16)
 
 Contracts: `hel.results` 1.5 (`hel.event` 1.0, `hel.radar` 1.3,

@@ -1,6 +1,6 @@
 {
   "contract": "hel.results",
-  "contract_version": "1.5",
+  "contract_version": "1.6",
   "event_id": "PF_2003",
   "run": {
     "run_id": "20261015T120000Z-full_parameter_refinement-example",
@@ -27,37 +27,44 @@
       "lat": {
         "centre": 4590080.622660441,
         "half_width": 0.0,
-        "fixed": true
+        "fixed": true,
+        "as_searched": true
       },
       "lon": {
         "centre": 439034.49528314266,
         "half_width": 0.0,
-        "fixed": true
+        "fixed": true,
+        "as_searched": true
       },
       "altitude": {
         "centre": 17966.334448,
         "half_width": 0.0,
-        "fixed": true
+        "fixed": true,
+        "as_searched": true
       },
       "azimuth": {
         "centre": 21.0,
         "half_width": 0.0,
-        "fixed": true
+        "fixed": true,
+        "as_searched": true
       },
       "declination": {
         "centre": 61.0,
         "half_width": 0.0,
-        "fixed": true
+        "fixed": true,
+        "as_searched": true
       },
       "speed": {
         "centre": 3000.0,
         "half_width": 0.0,
-        "fixed": true
+        "fixed": true,
+        "as_searched": true
       },
       "density": {
         "centre": 3400.0,
         "half_width": 0.0,
-        "fixed": true
+        "fixed": true,
+        "as_searched": true
       }
     }
   },

@@ -862,6 +862,10 @@ export interface SearchRange {
    * True when the value was held fixed.
    */
   fixed: boolean;
+  /**
+   * True when centre and half_width are the range actually searched: altitude, declination and speed clipped at the search's hard limits, and the azimuth wrapping through north (its ends may lie past 0 or 360 degrees). Absent in files written before hel.results 1.6 (Fenrir F-064), whose ranges are the entered centre and half-width, which the search clipped (the azimuth at 0 and 360 degrees too).
+   */
+  as_searched?: boolean | null;
   [k: string]: unknown;
 }
 /**

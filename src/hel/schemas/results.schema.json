@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "hel.results/1.5",
+  "$id": "hel.results/1.6",
   "title": "ResultsDocument",
   "$defs": {
     "AnalysisInputs": {
@@ -1798,6 +1798,18 @@
         "fixed": {
           "description": "True when the value was held fixed.",
           "type": "boolean"
+        },
+        "as_searched": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "True when centre and half_width are the range actually searched: altitude, declination and speed clipped at the search's hard limits, and the azimuth wrapping through north (its ends may lie past 0 or 360 degrees). Absent in files written before hel.results 1.6 (Fenrir F-064), whose ranges are the entered centre and half-width, which the search clipped (the azimuth at 0 and 360 degrees too)."
         }
       },
       "required": [
