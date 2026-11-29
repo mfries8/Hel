@@ -40,6 +40,9 @@ Version history:
   ``inputs.density_mode``, ``terminus.at_search_limit``,
   ``search.final_cost``, ``forensics.toughness`` and
   ``forensics.decadal_series``.
+- **1.8** (2026-11-29): ``find_match``, how far each recovered meteorite
+  lies from where the fitted terminus lands its mass (H-012, with Fenrir
+  F-068).
 """
 
 from __future__ import annotations
@@ -51,7 +54,7 @@ from pydantic import Field, field_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.results"
-CONTRACT_VERSION = "1.7"
+CONTRACT_VERSION = "1.8"
 SUPPORTED_MAJOR = 1
 
 AnalysisMode = Literal[
@@ -815,6 +818,56 @@ class Uncertainty(HelModel):
     sources_excluded: list[str] = Field(description="Known sources not sampled.")
 
 
+class FindLanding(HelModel):
+    """One recovered meteorite and where the fitted terminus lands its mass (1.8)."""
+
+    lat: float = Field(ge=-90.0, le=90.0, description="The find's latitude. " + _LAT)
+    lon: float = Field(ge=-180.0, le=180.0, description="The find's longitude. " + _LON)
+    mass_kg: float = Field(gt=0.0, description="Its recovered mass, kg.")
+    landing_lat: float = Field(
+        ge=-90.0, le=90.0, description="Where that mass lands from the fitted terminus. " + _LAT
+    )
+    landing_lon: float = Field(ge=-180.0, le=180.0, description="Where that mass lands. " + _LON)
+    miss_m: float = Field(
+        ge=0.0, description="Horizontal distance from the landing to the find, m (UTM)."
+    )
+    along_track_m: float = Field(
+        description=(
+            "The find's offset from the landing along the terminus's direction of "
+            "travel, m: positive is farther downrange."
+        )
+    )
+    cross_track_m: float = Field(
+        description=(
+            "Its offset across the direction of travel, m: positive is to the right "
+            "of the direction of travel."
+        )
+    )
+
+
+class FindMatch(HelModel):
+    """How well the fitted terminus lands the recovered meteorites (1.8).
+
+    Each find's mass is flown from the fitted terminus to the ground with the
+    run's wind, density and shape factor (the landing Full Parameter
+    Refinement's find term uses), and its miss measured.
+    """
+
+    source: Literal["event", "finds.json"] = Field(
+        description="Where the finds came from: the event file or a finds.json beside it."
+    )
+    in_cost: bool = Field(
+        description="Whether the finds were part of Full Parameter Refinement's cost."
+    )
+    weight: float | None = Field(
+        default=None, ge=0.0, description="Their weight in that cost, when they were part of it."
+    )
+    finds: list[FindLanding] = Field(description="The finds with a mass, in the file's order.")
+    median_miss_m: float = Field(ge=0.0, description="The finds' median miss, m.")
+    rms_miss_m: float = Field(ge=0.0, description="Their root-mean-square miss, m.")
+    max_miss_m: float = Field(ge=0.0, description="Their largest miss, m.")
+
+
 class OutputFiles(HelModel):
     """The run's output files, as paths relative to the run folder."""
 
@@ -864,6 +917,10 @@ class ResultsDocument(HelModel):
     )
     excluded: list[ExcludedSignature] | None = Field(
         default=None, description="Unticked radar signatures, not used (1.3)."
+    )
+    find_match: FindMatch | None = Field(
+        default=None,
+        description="How well the fit lands the recovered meteorites (1.8); absent without finds.",
     )
 
     @field_validator("contract_version")

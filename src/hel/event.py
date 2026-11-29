@@ -15,6 +15,8 @@ Version history:
 - **1.0** (2026-10-06): first version. Replaces the legacy un-versioned
   layouts (``terminus`` or ``luminous_end`` blocks, with an ambiguous
   ``speed_mps``); ``hel upgrade`` converts them.
+- **1.1** (2026-11-29): ``meteorite_properties.classification``, the
+  meteorite's published classification (H-012).
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from pydantic import Field, field_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.event"
-CONTRACT_VERSION = "1.0"
+CONTRACT_VERSION = "1.1"
 SUPPORTED_MAJOR = 1
 
 
@@ -128,6 +130,14 @@ class MeteoriteProperties(HelModel):
     )
     toughness_index: float | None = Field(
         default=None, description="Toughness index from a previous analysis (dimensionless)."
+    )
+    classification: str | None = Field(
+        default=None,
+        min_length=1,
+        description=(
+            "The meteorite's classification, as published (e.g. 'H5', 'L6', 'CM2', "
+            "'LL3-6') (1.1). Absent when not yet classified."
+        ),
     )
 
 

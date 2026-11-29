@@ -174,6 +174,10 @@ export interface MeteoriteProperties {
    * Toughness index from a previous analysis (dimensionless).
    */
   toughness_index?: number | null;
+  /**
+   * The meteorite's classification, as published (e.g. 'H5', 'L6', 'CM2', 'LL3-6') (1.1). Absent when not yet classified.
+   */
+  classification?: string | null;
   [k: string]: unknown;
 }
 /**
@@ -713,6 +717,10 @@ export interface ResultsDocument {
    * Unticked radar signatures, not used (1.3).
    */
   excluded?: ExcludedSignature[] | null;
+  /**
+   * How well the fit lands the recovered meteorites (1.8); absent without finds.
+   */
+  find_match?: FindMatch | null;
   [k: string]: unknown;
 }
 /**
@@ -1871,6 +1879,82 @@ export interface ExcludedSignature {
    * The analyst's note.
    */
   note?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * How well the fitted terminus lands the recovered meteorites (1.8).
+ *
+ * Each find's mass is flown from the fitted terminus to the ground with the
+ * run's wind, density and shape factor (the landing Full Parameter
+ * Refinement's find term uses), and its miss measured.
+ */
+export interface FindMatch {
+  /**
+   * Where the finds came from: the event file or a finds.json beside it.
+   */
+  source: "event" | "finds.json";
+  /**
+   * Whether the finds were part of Full Parameter Refinement's cost.
+   */
+  in_cost: boolean;
+  /**
+   * Their weight in that cost, when they were part of it.
+   */
+  weight?: number | null;
+  /**
+   * The finds with a mass, in the file's order.
+   */
+  finds: FindLanding[];
+  /**
+   * The finds' median miss, m.
+   */
+  median_miss_m: number;
+  /**
+   * Their root-mean-square miss, m.
+   */
+  rms_miss_m: number;
+  /**
+   * Their largest miss, m.
+   */
+  max_miss_m: number;
+  [k: string]: unknown;
+}
+/**
+ * One recovered meteorite and where the fitted terminus lands its mass (1.8).
+ */
+export interface FindLanding {
+  /**
+   * The find's latitude. Latitude, degrees north (WGS84).
+   */
+  lat: number;
+  /**
+   * The find's longitude. Longitude, degrees east (WGS84).
+   */
+  lon: number;
+  /**
+   * Its recovered mass, kg.
+   */
+  mass_kg: number;
+  /**
+   * Where that mass lands from the fitted terminus. Latitude, degrees north (WGS84).
+   */
+  landing_lat: number;
+  /**
+   * Where that mass lands. Longitude, degrees east (WGS84).
+   */
+  landing_lon: number;
+  /**
+   * Horizontal distance from the landing to the find, m (UTM).
+   */
+  miss_m: number;
+  /**
+   * The find's offset from the landing along the terminus's direction of travel, m: positive is farther downrange.
+   */
+  along_track_m: number;
+  /**
+   * Its offset across the direction of travel, m: positive is to the right of the direction of travel.
+   */
+  cross_track_m: number;
   [k: string]: unknown;
 }
 

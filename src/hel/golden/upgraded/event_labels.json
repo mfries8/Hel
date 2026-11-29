@@ -1,6 +1,6 @@
 {
   "contract": "hel.event",
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "event_id": "Quinault",
   "luminous_end": {
     "lat": 47.352392929039134,

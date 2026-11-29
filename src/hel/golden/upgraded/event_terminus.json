@@ -1,6 +1,6 @@
 {
   "contract": "hel.event",
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "event_id": "ParkForest",
   "luminous_end": {
     "lat": 41.42331581764056,

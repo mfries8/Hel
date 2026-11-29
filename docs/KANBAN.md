@@ -12,6 +12,11 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-012` The meteorite's classification (`hel.event` 1.1) and how well a
+  fit lands the finds (`hel.results` 1.8) (released in v1.12.0; Fenrir
+  F-068 writes `find_match`; Kvasir reads both).
+  Archive: [H-012](specs/done/H-012-classification-and-find-match.md)
+
 - `H-011` The calculations Fenrir made but did not save, `hel.results` 1.7
   (released in v1.11.0; Fenrir F-065 writes them).
   Archive: [H-011](specs/done/H-011-results-saved-calculations.md)

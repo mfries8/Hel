@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "hel.results/1.7",
+  "$id": "hel.results/1.8",
   "title": "ResultsDocument",
   "$defs": {
     "AnalysisInputs": {
@@ -776,6 +776,129 @@
         "reason"
       ],
       "title": "ExcludedSignature",
+      "type": "object"
+    },
+    "FindLanding": {
+      "additionalProperties": true,
+      "description": "One recovered meteorite and where the fitted terminus lands its mass (1.8).",
+      "properties": {
+        "lat": {
+          "description": "The find's latitude. Latitude, degrees north (WGS84).",
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "type": "number"
+        },
+        "lon": {
+          "description": "The find's longitude. Longitude, degrees east (WGS84).",
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "type": "number"
+        },
+        "mass_kg": {
+          "description": "Its recovered mass, kg.",
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        "landing_lat": {
+          "description": "Where that mass lands from the fitted terminus. Latitude, degrees north (WGS84).",
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "type": "number"
+        },
+        "landing_lon": {
+          "description": "Where that mass lands. Longitude, degrees east (WGS84).",
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "type": "number"
+        },
+        "miss_m": {
+          "description": "Horizontal distance from the landing to the find, m (UTM).",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "along_track_m": {
+          "description": "The find's offset from the landing along the terminus's direction of travel, m: positive is farther downrange.",
+          "type": "number"
+        },
+        "cross_track_m": {
+          "description": "Its offset across the direction of travel, m: positive is to the right of the direction of travel.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lat",
+        "lon",
+        "mass_kg",
+        "landing_lat",
+        "landing_lon",
+        "miss_m",
+        "along_track_m",
+        "cross_track_m"
+      ],
+      "title": "FindLanding",
+      "type": "object"
+    },
+    "FindMatch": {
+      "additionalProperties": true,
+      "description": "How well the fitted terminus lands the recovered meteorites (1.8).\n\nEach find's mass is flown from the fitted terminus to the ground with the\nrun's wind, density and shape factor (the landing Full Parameter\nRefinement's find term uses), and its miss measured.",
+      "properties": {
+        "source": {
+          "description": "Where the finds came from: the event file or a finds.json beside it.",
+          "enum": [
+            "event",
+            "finds.json"
+          ],
+          "type": "string"
+        },
+        "in_cost": {
+          "description": "Whether the finds were part of Full Parameter Refinement's cost.",
+          "type": "boolean"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Their weight in that cost, when they were part of it."
+        },
+        "finds": {
+          "description": "The finds with a mass, in the file's order.",
+          "items": {
+            "$ref": "#/$defs/FindLanding"
+          },
+          "type": "array"
+        },
+        "median_miss_m": {
+          "description": "The finds' median miss, m.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "rms_miss_m": {
+          "description": "Their root-mean-square miss, m.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "max_miss_m": {
+          "description": "Their largest miss, m.",
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "source",
+        "in_cost",
+        "finds",
+        "median_miss_m",
+        "rms_miss_m",
+        "max_miss_m"
+      ],
+      "title": "FindMatch",
       "type": "object"
     },
     "FittedTerminus": {
@@ -2595,6 +2718,18 @@
       ],
       "default": null,
       "description": "Unticked radar signatures, not used (1.3)."
+    },
+    "find_match": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FindMatch"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "How well the fit lands the recovered meteorites (1.8); absent without finds."
     }
   },
   "required": [

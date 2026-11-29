@@ -3,6 +3,25 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 1.12.0 (2026-11-29)
+
+Contracts: `hel.event` 1.1, `hel.results` 1.8 (`hel.radar` 1.3,
+`hel.seismo` 1.1 unchanged).
+
+### Added
+
+- `hel.event` 1.1 (H-012): `meteorite_properties.classification`, the
+  meteorite's published classification (for example `H5`, `CM2`). Kvasir
+  groups falls by it.
+- `hel.results` 1.8 (H-012, with Fenrir F-068): `find_match`, how far each
+  recovered meteorite lies from where the fitted terminus lands its mass,
+  along and across the direction of travel, with the median, RMS and
+  largest miss and whether the finds were in the fit's cost.
+
+### Changed
+
+- `hel upgrade` writes `hel.event` 1.1.
+
 ## 1.11.0 (2026-11-29)
 
 Contracts: `hel.results` 1.7 (`hel.event` 1.0, `hel.radar` 1.3,

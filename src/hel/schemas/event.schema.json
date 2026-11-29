@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "hel.event/1.0",
+  "$id": "hel.event/1.1",
   "title": "EventDocument",
   "$defs": {
     "Find": {
@@ -264,6 +264,19 @@
           ],
           "default": null,
           "description": "Toughness index from a previous analysis (dimensionless)."
+        },
+        "classification": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The meteorite's classification, as published (e.g. 'H5', 'L6', 'CM2', 'LL3-6') (1.1). Absent when not yet classified."
         }
       },
       "title": "MeteoriteProperties",

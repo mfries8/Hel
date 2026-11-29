@@ -311,7 +311,7 @@ def test_results_require_the_fitted_terminus() -> None:
 
 
 def test_results_version_is_registered() -> None:
-    assert hel.CONTRACT_VERSIONS["hel.results"] == "1.7"
+    assert hel.CONTRACT_VERSIONS["hel.results"] == "1.8"
 
 
 def test_results_uncertainty_section() -> None:
@@ -410,6 +410,51 @@ def test_results_reject_bad_new_values(path: tuple[str | int, ...], value: objec
     for key in path[:-1]:
         target = target[key]
     target[path[-1]] = value
+    with pytest.raises(ContractValidationError):
+        hel.validate(data)
+
+
+def test_an_event_carries_its_classification() -> None:
+    # 1.1 (H-012): the meteorite's published classification; optional.
+    document, _ = hel.validate(_golden("current", "event_full.json"))
+    assert isinstance(document, EventDocument) and document.meteorite_properties is not None
+    assert document.meteorite_properties.classification == "L5"
+    assert hel.CONTRACT_VERSIONS["hel.event"] == "1.1"
+    older = _golden("current", "event_full.json")
+    older["contract_version"] = "1.0"
+    older["meteorite_properties"].pop("classification")
+    document, _ = hel.validate(older)
+    assert isinstance(document, EventDocument) and document.meteorite_properties is not None
+    assert document.meteorite_properties.classification is None
+    older["meteorite_properties"]["classification"] = ""
+    with pytest.raises(ContractValidationError):
+        hel.validate(older)
+
+
+def test_results_say_how_well_the_fit_lands_the_finds() -> None:
+    # 1.8 (H-012): each find's miss from its mass's landing; absent before.
+    document, _ = hel.validate(_golden("current", "results_full.json"))
+    assert isinstance(document, ResultsDocument) and document.find_match is not None
+    match = document.find_match
+    assert match.source == "event" and not match.in_cost and match.weight is None
+    assert [round(f.miss_m) for f in match.finds] == [500, 200]
+    for find in match.finds:
+        assert abs(find.miss_m - (find.along_track_m**2 + find.cross_track_m**2) ** 0.5) < 1e-9
+    assert match.max_miss_m == max(f.miss_m for f in match.finds)
+    older = _golden("current", "results_full.json")
+    older["contract_version"] = "1.7"
+    older.pop("find_match")
+    document, _ = hel.validate(older)
+    assert isinstance(document, ResultsDocument) and document.find_match is None
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [("source", "survey"), ("median_miss_m", -1.0), ("in_cost", None)],
+)
+def test_results_reject_a_bad_find_match(key: str, value: object) -> None:
+    data = _golden("current", "results_full.json")
+    data["find_match"][key] = value
     with pytest.raises(ContractValidationError):
         hel.validate(data)
 

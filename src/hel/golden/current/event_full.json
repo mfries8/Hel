@@ -1,6 +1,6 @@
 {
   "contract": "hel.event",
-  "contract_version": "1.0",
+  "contract_version": "1.1",
   "event_id": "ExampleFull",
   "luminous_end": {
     "time_utc": "2003-03-27T05:50:26.4Z",
@@ -32,7 +32,8 @@
     "shape_factor": 1.5,
     "pre_atmospheric_mass_kg": 11000.0,
     "solved_density_kg_m3": 3403.0,
-    "toughness_index": 150.0
+    "toughness_index": 150.0,
+    "classification": "L5"
   },
   "mass_lost_pct": 95.0,
   "radar_duration_s": 469.0,
