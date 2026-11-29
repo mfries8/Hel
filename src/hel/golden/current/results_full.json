@@ -66,7 +66,9 @@
         "fixed": true,
         "as_searched": true
       }
-    }
+    },
+    "cosmic_velocity_kms": 19.5,
+    "density_mode": "known"
   },
   "terminus": {
     "time_utc": "2003-03-27T05:50:26.4Z",
@@ -85,7 +87,8 @@
     "mean_blip_offset_east_m": -347.1631753206748,
     "mean_blip_offset_north_m": 1512.1643537510342,
     "offset_lat": 41.47359325592044,
-    "offset_lon": -87.73431026075099
+    "offset_lon": -87.73431026075099,
+    "at_search_limit": []
   },
   "search": {
     "parameters": [
@@ -2638,7 +2641,8 @@
       3.9864068849404164e-07
     ],
     "cost": "direct",
-    "blips_behind_terminus": 0
+    "blips_behind_terminus": 0,
+    "final_cost": 20000000.0
   },
   "radar_sweeps": [
     {
@@ -3297,7 +3301,140 @@
       "blip_count_factor": 0.7692307692307693,
       "spatial_consistency_factor": 0.032138369502312455,
       "radar_diversity_factor": 0.5
-    }
+    },
+    "toughness": {
+      "value": 240.71849804423297,
+      "error": 20.43879823510864,
+      "cosmic_velocity_kms": 19.5,
+      "declination_deg": 61.000001
+    },
+    "decadal_series": [
+      {
+        "total": "radar",
+        "total_kg": 9286.627570800567,
+        "index_s": 1.3815894896292429,
+        "smallest_mass_kg": 0.001,
+        "largest_mass_kg": 43.93266383578223,
+        "decades": [
+          {
+            "lower_kg": 0.001,
+            "upper_kg": 0.01,
+            "expected_count": 2488873.841037499,
+            "expected_mass_kg": 5496.77127992662,
+            "cumulative_count": 2596728.0193461673
+          },
+          {
+            "lower_kg": 0.01,
+            "upper_kg": 0.1,
+            "expected_count": 103374.49322344843,
+            "expected_mass_kg": 2283.0644770277017,
+            "cumulative_count": 107854.17830866849
+          },
+          {
+            "lower_kg": 0.1,
+            "upper_kg": 1.0,
+            "expected_count": 4293.622952278752,
+            "expected_mass_kg": 948.2627420392423,
+            "cumulative_count": 4479.6850852200605
+          },
+          {
+            "lower_kg": 1.0,
+            "upper_kg": 10.0,
+            "expected_count": 178.33410816811872,
+            "expected_mass_kg": 393.8575703785836,
+            "cumulative_count": 186.06213294130845
+          },
+          {
+            "lower_kg": 10.0,
+            "upper_kg": 100.0,
+            "expected_count": 7.728024773189723,
+            "expected_mass_kg": 164.67150142841786,
+            "cumulative_count": 7.728024773189723
+          }
+        ]
+      },
+      {
+        "total": "findable",
+        "total_kg": 1241.0072740573155,
+        "index_s": 1.3815894896292429,
+        "smallest_mass_kg": 0.001,
+        "largest_mass_kg": 10.304233667844116,
+        "decades": [
+          {
+            "lower_kg": 0.001,
+            "upper_kg": 0.01,
+            "expected_count": 335673.2472501873,
+            "expected_mass_kg": 741.3469636353245,
+            "cumulative_count": 350219.4896773566
+          },
+          {
+            "lower_kg": 0.01,
+            "upper_kg": 0.1,
+            "expected_count": 13942.069401433597,
+            "expected_mass_kg": 307.9158348845745,
+            "cumulative_count": 14546.242427169293
+          },
+          {
+            "lower_kg": 0.1,
+            "upper_kg": 1.0,
+            "expected_count": 579.0789131595964,
+            "expected_mass_kg": 127.89175112788826,
+            "cumulative_count": 604.1730257356962
+          },
+          {
+            "lower_kg": 1.0,
+            "upper_kg": 10.0,
+            "expected_count": 24.05183750065243,
+            "expected_mass_kg": 53.11938573308203,
+            "cumulative_count": 25.094112576099857
+          },
+          {
+            "lower_kg": 10.0,
+            "upper_kg": 100.0,
+            "expected_count": 1.042275075447427,
+            "expected_mass_kg": 10.733338676445882,
+            "cumulative_count": 1.042275075447427
+          }
+        ]
+      },
+      {
+        "total": "global",
+        "total_kg": 89.00000000000009,
+        "index_s": 1.3815894896292429,
+        "smallest_mass_kg": 0.001,
+        "largest_mass_kg": 1.556042935367386,
+        "decades": [
+          {
+            "lower_kg": 0.001,
+            "upper_kg": 0.01,
+            "expected_count": 24639.95323980409,
+            "expected_mass_kg": 54.418261413696705,
+            "cumulative_count": 25707.71403443532
+          },
+          {
+            "lower_kg": 0.01,
+            "upper_kg": 0.1,
+            "expected_count": 1023.4117283150139,
+            "expected_mass_kg": 22.60243208388994,
+            "cumulative_count": 1067.760794631231
+          },
+          {
+            "lower_kg": 0.1,
+            "upper_kg": 1.0,
+            "expected_count": 42.50704355886398,
+            "expected_mass_kg": 9.387840089618791,
+            "cumulative_count": 44.34906631621714
+          },
+          {
+            "lower_kg": 1.0,
+            "upper_kg": 10.0,
+            "expected_count": 1.8420227573531633,
+            "expected_mass_kg": 2.5914664127946145,
+            "cumulative_count": 1.8420227573531633
+          }
+        ]
+      }
+    ]
   },
   "reverse_offsets": {
     "median_m": 1328.458451854942,

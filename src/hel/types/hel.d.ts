@@ -810,6 +810,14 @@ export interface AnalysisInputs {
    */
   mass_lost_pct: number;
   search_ranges?: SearchRanges | null;
+  /**
+   * Cosmic (entry) velocity entered, km/s (1.7; the Toughness Index uses it).
+   */
+  cosmic_velocity_kms?: number | null;
+  /**
+   * How well the density was known (1.7): 'known' (fixed), 'literature' (searched within a band about the entered value) or 'unknown' (searched over the full range).
+   */
+  density_mode?: ("literature" | "known" | "unknown") | null;
   [k: string]: unknown;
 }
 /**
@@ -925,6 +933,11 @@ export interface FittedTerminus {
    */
   at_search_edge: ("lat" | "lon" | "altitude" | "azimuth" | "declination" | "speed" | "density")[];
   /**
+   * The at_search_edge values whose edge is a hard limit of the search (1.7): altitude at least 100 m above sea level, declination 0.1-89.9 degrees, speed 100-30000 m/s. Absent in older files.
+   */
+  at_search_limit?:
+    ("lat" | "lon" | "altitude" | "azimuth" | "declination" | "speed" | "density")[] | null;
+  /**
    * Mean eastward offset of the blips from where the fitted path crossed their altitudes, metres.
    */
   mean_blip_offset_east_m?: number | null;
@@ -982,6 +995,10 @@ export interface SearchDiagnostics {
    * Blips lying behind the fitted terminus's direction of travel, horizontally (1.1): reported, not penalized, by the direct and weighted costs.
    */
   blips_behind_terminus?: number | null;
+  /**
+   * The fitted terminus's cost, in scout_costs' units (1.7).
+   */
+  final_cost?: number | null;
   [k: string]: unknown;
 }
 /**
@@ -1243,6 +1260,8 @@ export interface Forensics {
    */
   largest_fragment_global_budget_kg: number;
   confidence?: Confidence | null;
+  toughness?: Toughness | null;
+  decadal_series?: DecadalSeries[] | null;
   [k: string]: unknown;
 }
 /**
@@ -1333,6 +1352,92 @@ export interface Confidence {
    * From the number of radars.
    */
   radar_diversity_factor: number;
+  [k: string]: unknown;
+}
+/**
+ * The Toughness Index v^2 sin(gamma) / |b| (1.7).
+ */
+export interface Toughness {
+  /**
+   * v^2 sin(gamma) / |b|, with v the cosmic velocity in km/s, gamma the fitted declination and b the power law's slope.
+   */
+  value: number;
+  /**
+   * Its error from the slope's standard error.
+   */
+  error: number;
+  /**
+   * The cosmic velocity used, km/s.
+   */
+  cosmic_velocity_kms: number;
+  /**
+   * The declination used. Trajectory angle below horizontal, degrees (90 = vertical).
+   */
+  declination_deg: number;
+  [k: string]: unknown;
+}
+/**
+ * Expected meteorites per decade of mass for one total (1.7).
+ */
+export interface DecadalSeries {
+  /**
+   * The total spread over the series: radar_total_mass_kg, findable_mass_kg or global_total_mass_kg.
+   */
+  total: "radar" | "findable" | "global";
+  /**
+   * That total, kg.
+   */
+  total_kg: number;
+  /**
+   * Cumulative population index s = -b.
+   */
+  index_s?: number | null;
+  /**
+   * The smallest mass counted (the smallest solved blip's), kg.
+   */
+  smallest_mass_kg?: number | null;
+  /**
+   * The largest mass, where the total is reached, kg.
+   */
+  largest_mass_kg?: number | null;
+  /**
+   * The decades, smallest first ([] for none).
+   */
+  decades: DecadeCount[];
+  /**
+   * Why there are no decades (no fit, or a poor one).
+   */
+  reason?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * Expected meteorites in one tenfold mass range.
+ */
+export interface DecadeCount {
+  /**
+   * Lower bound, kg (the smallest mass for the first).
+   */
+  lower_kg: number;
+  /**
+   * Upper bound, kg.
+   */
+  upper_kg: number;
+  /**
+   * Expected meteorites in the range.
+   */
+  expected_count: number;
+  /**
+   * Their mass, kg.
+   */
+  expected_mass_kg: number;
+  /**
+   * Expected meteorites of at least lower_kg.
+   */
+  cumulative_count: number;
+  /**
+   * Sum of the solved blips' fragment counts in the range.
+   */
+  observed_count?: number | null;
   [k: string]: unknown;
 }
 /**

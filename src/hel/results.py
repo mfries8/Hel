@@ -35,6 +35,11 @@ Version history:
 - **1.6** (2026-11-18): ``inputs.search_ranges.*.as_searched``: the range
   is the one searched, clipped at the search's hard limits and with the
   azimuth wrapping through north (H-010, with Fenrir F-064).
+- **1.7** (2026-11-29): values Fenrir calculated but did not save (H-011,
+  with Fenrir F-065): ``inputs.cosmic_velocity_kms`` and
+  ``inputs.density_mode``, ``terminus.at_search_limit``,
+  ``search.final_cost``, ``forensics.toughness`` and
+  ``forensics.decadal_series``.
 """
 
 from __future__ import annotations
@@ -46,7 +51,7 @@ from pydantic import Field, field_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.results"
-CONTRACT_VERSION = "1.6"
+CONTRACT_VERSION = "1.7"
 SUPPORTED_MAJOR = 1
 
 AnalysisMode = Literal[
@@ -157,6 +162,18 @@ class AnalysisInputs(HelModel):
         ge=0.0, le=100.0, description="Share of the mass lost in bright flight, percent."
     )
     search_ranges: SearchRanges | None = None
+    cosmic_velocity_kms: float | None = Field(
+        default=None,
+        gt=0.0,
+        description="Cosmic (entry) velocity entered, km/s (1.7; the Toughness Index uses it).",
+    )
+    density_mode: Literal["known", "literature", "unknown"] | None = Field(
+        default=None,
+        description=(
+            "How well the density was known (1.7): 'known' (fixed), 'literature' (searched "
+            "within a band about the entered value) or 'unknown' (searched over the full range)."
+        ),
+    )
 
 
 class FittedTerminus(HelModel):
@@ -181,6 +198,14 @@ class FittedTerminus(HelModel):
     )
     at_search_edge: list[SearchedValue] = Field(
         description="Searched values that ended within 2% of their range's edge."
+    )
+    at_search_limit: list[SearchedValue] | None = Field(
+        default=None,
+        description=(
+            "The at_search_edge values whose edge is a hard limit of the search (1.7): "
+            "altitude at least 100 m above sea level, declination 0.1-89.9 degrees, speed "
+            "100-30000 m/s. Absent in older files."
+        ),
     )
     mean_blip_offset_east_m: float | None = Field(
         default=None,
@@ -249,6 +274,11 @@ class SearchDiagnostics(HelModel):
             "Blips lying behind the fitted terminus's direction of travel, horizontally "
             "(1.1): reported, not penalized, by the direct and weighted costs."
         ),
+    )
+    final_cost: float | None = Field(
+        default=None,
+        ge=0.0,
+        description="The fitted terminus's cost, in scout_costs' units (1.7).",
     )
 
 
@@ -448,6 +478,65 @@ class Confidence(HelModel):
     radar_diversity_factor: float = Field(ge=0.0, le=1.0, description="From the number of radars.")
 
 
+class Toughness(HelModel):
+    """The Toughness Index v^2 sin(gamma) / |b| (1.7)."""
+
+    value: float = Field(
+        ge=0.0,
+        description=(
+            "v^2 sin(gamma) / |b|, with v the cosmic velocity in km/s, gamma the fitted "
+            "declination and b the power law's slope."
+        ),
+    )
+    error: float = Field(ge=0.0, description="Its error from the slope's standard error.")
+    cosmic_velocity_kms: float = Field(gt=0.0, description="The cosmic velocity used, km/s.")
+    declination_deg: float = Field(
+        ge=0.0, le=90.0, description="The declination used. " + _DECLINATION
+    )
+
+
+class DecadeCount(HelModel):
+    """Expected meteorites in one tenfold mass range."""
+
+    lower_kg: float = Field(
+        gt=0.0, description="Lower bound, kg (the smallest mass for the first)."
+    )
+    upper_kg: float = Field(gt=0.0, description="Upper bound, kg.")
+    expected_count: float = Field(ge=0.0, description="Expected meteorites in the range.")
+    expected_mass_kg: float = Field(ge=0.0, description="Their mass, kg.")
+    cumulative_count: float = Field(ge=0.0, description="Expected meteorites of at least lower_kg.")
+    observed_count: float | None = Field(
+        default=None,
+        ge=0.0,
+        description="Sum of the solved blips' fragment counts in the range.",
+    )
+
+
+class DecadalSeries(HelModel):
+    """Expected meteorites per decade of mass for one total (1.7)."""
+
+    total: Literal["radar", "findable", "global"] = Field(
+        description=(
+            "The total spread over the series: radar_total_mass_kg, findable_mass_kg or "
+            "global_total_mass_kg."
+        )
+    )
+    total_kg: float = Field(ge=0.0, description="That total, kg.")
+    index_s: float | None = Field(default=None, description="Cumulative population index s = -b.")
+    smallest_mass_kg: float | None = Field(
+        default=None,
+        gt=0.0,
+        description="The smallest mass counted (the smallest solved blip's), kg.",
+    )
+    largest_mass_kg: float | None = Field(
+        default=None, gt=0.0, description="The largest mass, where the total is reached, kg."
+    )
+    decades: list[DecadeCount] = Field(description="The decades, smallest first ([] for none).")
+    reason: str | None = Field(
+        default=None, description="Why there are no decades (no fit, or a poor one)."
+    )
+
+
 class Forensics(HelModel):
     """What the solved masses add up to."""
 
@@ -492,6 +581,8 @@ class Forensics(HelModel):
         description="Largest fragment for which the power law holds the global total, kg.",
     )
     confidence: Confidence | None = None
+    toughness: Toughness | None = None
+    decadal_series: list[DecadalSeries] | None = None
 
 
 class ReverseOffsets(HelModel):

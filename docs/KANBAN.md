@@ -12,6 +12,9 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-011` The calculations Fenrir made but did not save, `hel.results` 1.7
+  (released in v1.11.0; Fenrir F-065 writes them).
+  Archive: [H-011](specs/done/H-011-results-saved-calculations.md)
 - `H-010` Search ranges as searched, `hel.results` 1.6 (released in
   v1.10.0; Fenrir F-064 writes it).
   Archive: [H-010](specs/done/H-010-results-search-ranges-as-searched.md)

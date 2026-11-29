@@ -311,7 +311,7 @@ def test_results_require_the_fitted_terminus() -> None:
 
 
 def test_results_version_is_registered() -> None:
-    assert hel.CONTRACT_VERSIONS["hel.results"] == "1.6"
+    assert hel.CONTRACT_VERSIONS["hel.results"] == "1.7"
 
 
 def test_results_uncertainty_section() -> None:
@@ -365,6 +365,53 @@ def test_results_say_a_range_is_as_searched() -> None:
     assert isinstance(document, ResultsDocument) and document.inputs.search_ranges is not None
     assert document.inputs.search_ranges.declination is not None
     assert document.inputs.search_ranges.declination.as_searched is None
+
+
+def test_results_carry_the_calculations_fenrir_made() -> None:
+    # 1.7 (H-011): the toughness, decadal series, final cost, limit hits and
+    # two inputs; older files leave them out.
+    document, _ = hel.validate(_golden("current", "results_full.json"))
+    assert isinstance(document, ResultsDocument) and document.forensics is not None
+    assert document.forensics.toughness is not None
+    assert document.forensics.toughness.value > 0.0
+    series = document.forensics.decadal_series
+    assert series is not None and [s.total for s in series] == ["radar", "findable", "global"]
+    assert series[0].decades[0].lower_kg < series[0].decades[0].upper_kg
+    assert document.search is not None and document.search.final_cost is not None
+    assert document.terminus.at_search_limit == []
+    assert document.inputs.cosmic_velocity_kms is not None
+    assert document.inputs.density_mode == "known"
+    older = _golden("current", "results_full.json")
+    older["contract_version"] = "1.6"
+    for key in ("toughness", "decadal_series"):
+        older["forensics"].pop(key)
+    older["search"].pop("final_cost")
+    older["terminus"].pop("at_search_limit")
+    for key in ("cosmic_velocity_kms", "density_mode"):
+        older["inputs"].pop(key)
+    document, _ = hel.validate(older)
+    assert isinstance(document, ResultsDocument) and document.forensics is not None
+    assert document.forensics.toughness is None and document.forensics.decadal_series is None
+    assert document.terminus.at_search_limit is None
+
+
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [
+        (("forensics", "toughness", "value"), -1.0),
+        (("forensics", "decadal_series", 0, "total"), "custom"),
+        (("inputs", "density_mode"), "fitted"),
+        (("terminus", "at_search_limit"), ["mass"]),
+    ],
+)
+def test_results_reject_bad_new_values(path: tuple[str | int, ...], value: object) -> None:
+    data = _golden("current", "results_full.json")
+    target: Any = data
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    with pytest.raises(ContractValidationError):
+        hel.validate(data)
 
 
 def test_results_list_the_excluded_signatures() -> None:

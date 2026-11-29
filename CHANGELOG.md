@@ -3,6 +3,20 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 1.11.0 (2026-11-29)
+
+Contracts: `hel.results` 1.7 (`hel.event` 1.0, `hel.radar` 1.3,
+`hel.seismo` 1.1 unchanged).
+
+### Added
+
+- `hel.results` 1.7 (H-011, with Fenrir F-065): values Fenrir calculated
+  but did not save. `forensics.toughness` (the Toughness Index with its
+  error and inputs), `forensics.decadal_series` (expected meteorites per
+  mass decade for the radar, findable and global totals),
+  `search.final_cost`, `terminus.at_search_limit` (hard-limit hits), and
+  `inputs.cosmic_velocity_kms` and `inputs.density_mode`.
+
 ## 1.10.0 (2026-11-18)
 
 Contracts: `hel.results` 1.6 (`hel.event` 1.0, `hel.radar` 1.3,
