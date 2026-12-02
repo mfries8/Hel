@@ -3,6 +3,25 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 2.0.0 (2026-12-01)
+
+Contracts: `hel.results` 2.0 (`hel.event` 1.1, `hel.radar` 1.3,
+`hel.seismo` 1.1 unchanged).
+
+### Changed
+
+- `hel.results` 2.0, a MAJOR version (H-013, with Fenrir F-076): each
+  blip's `landing_lat`/`landing_lon` is the blip-anchored landing site in
+  every analysis mode, and is required. In 1.x, Centerline Alignment wrote
+  the site flown from the fitted terminus there. `radar_corrected_landing_lat`
+  and `_lon` are renamed `blip_anchored_landing_lat` and `_lon`. Readers on
+  2.0 refuse 1.x files as they stand.
+
+### Added
+
+- `hel upgrade` (and `hel.load`) converts 1.x results files to 2.0, and
+  says on how many blips it replaced a terminus-flown landing site.
+
 ## 1.12.0 (2026-11-29)
 
 Contracts: `hel.event` 1.1, `hel.results` 1.8 (`hel.radar` 1.3,

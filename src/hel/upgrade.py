@@ -48,6 +48,7 @@ LAYOUTS: dict[str, tuple[str, ...]] = {
         # some also time each product group separately: timeR/timeV/timeD)
     ),
     "hel.seismo": ("loki-1.1",),  # Loki's own schema_version "1.1.0"
+    "hel.results": ("1.x",),  # results 1.0-1.8: radar_corrected_landing_*
 }
 
 
@@ -97,8 +98,7 @@ def upgrade(data: Any) -> UpgradeResult:
     # A file's own header decides first; the layout hints below only identify
     # legacy files, which have no header (a results file has a "terminus" too).
     if contract == results_contract.CONTRACT:
-        # Results have no legacy layout to convert (Fenrir writes them current).
-        return UpgradeResult(results_contract.CONTRACT, "current", copy.deepcopy(data))
+        return upgrade_results(data)
     if contract == event_contract.CONTRACT:
         return upgrade_event(data)
     if contract == radar_contract.CONTRACT:
@@ -196,6 +196,71 @@ def _rename(obj: dict[str, Any], old: str, new: str, where: str, changes: list[s
     for key, value in items:
         obj[new if key == old else key] = value
     changes.append(f"{where}: renamed '{old}' to '{new}'")
+
+
+# --- results.json ----------------------------------------------------------------
+
+
+def upgrade_results(data: dict[str, Any]) -> UpgradeResult:
+    """Upgrade a Fenrir results file: 1.x to 2.0 (H-013); 2.x passes through.
+
+    In 2.0 each blip's ``landing_lat``/``landing_lon`` is the blip-anchored
+    site in every analysis mode, and ``radar_corrected_landing_*`` is named
+    ``blip_anchored_landing_*``. In 1.x files Centerline Alignment wrote the
+    site flown from the fitted terminus as ``landing_*``; that site is
+    replaced, and the change record says on how many blips.
+
+    Args:
+        data: Parsed ``results.json`` with a ``hel.results`` header.
+
+    Returns:
+        The upgraded document and a record of every change. A version other
+        than 1.x is left as it is, for validation to accept or refuse.
+    """
+    out = copy.deepcopy(data)
+    version = str(out.get("contract_version", ""))
+    if not version.startswith("1."):
+        return UpgradeResult(results_contract.CONTRACT, "current", out)
+    changes: list[str] = []
+    renamed = replaced = 0
+    for blip in out.get("blips") or []:
+        if not isinstance(blip, dict) or "radar_corrected_landing_lat" not in blip:
+            continue
+        lat = blip["radar_corrected_landing_lat"]
+        lon = blip.get("radar_corrected_landing_lon")
+        if (blip.get("landing_lat"), blip.get("landing_lon")) != (lat, lon):
+            replaced += 1
+        items = [
+            (k, v)
+            for k, v in blip.items()
+            if k not in ("landing_lat", "landing_lon", "radar_corrected_landing_lon")
+        ]
+        blip.clear()
+        for key, value in items:
+            if key == "radar_corrected_landing_lat":
+                blip["landing_lat"] = lat
+                blip["landing_lon"] = lon
+                blip["blip_anchored_landing_lat"] = lat
+                blip["blip_anchored_landing_lon"] = lon
+            else:
+                blip[key] = value
+        renamed += 1
+    if renamed:
+        changes.append(
+            f"blips: renamed 'radar_corrected_landing_lat'/'_lon' to "
+            f"'blip_anchored_landing_lat'/'_lon' ({renamed} blips)"
+        )
+    if replaced:
+        changes.append(
+            f"blips: set 'landing_lat'/'landing_lon' to the blip-anchored site on {replaced} "
+            "blips, replacing the site flown from the fitted terminus (Centerline Alignment)"
+        )
+    changes.append(
+        f"contract_version {version} -> {results_contract.CONTRACT_VERSION} "
+        "(landing_lat/landing_lon is the blip-anchored site in every mode)"
+    )
+    out["contract_version"] = results_contract.CONTRACT_VERSION
+    return UpgradeResult(results_contract.CONTRACT, "1.x", out, changes)
 
 
 # --- event.json ------------------------------------------------------------------

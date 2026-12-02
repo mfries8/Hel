@@ -290,7 +290,8 @@ def test_results_round_trip_leaves_absent_fields_out() -> None:
         (("run", "analysis_mode"), "decadal_series"),
         (("blips", 0, "status"), "Solved"),
         (("terminus", "declination_deg"), 95.0),
-        (("contract_version",), "2.0"),
+        (("contract_version",), "1.8"),
+        (("contract_version",), "3.0"),
     ],
 )
 def test_results_reject_bad_values(path: tuple[str | int, ...], value: object) -> None:
@@ -303,6 +304,27 @@ def test_results_reject_bad_values(path: tuple[str | int, ...], value: object) -
         hel.validate(data)
 
 
+def _as_1x(data: dict[str, Any], version: str) -> dict[str, Any]:
+    """A current results file as a 1.x writer wrote it (radar_corrected_landing_*)."""
+    for blip in data["blips"]:
+        blip["radar_corrected_landing_lat"] = blip.pop("blip_anchored_landing_lat")
+        blip["radar_corrected_landing_lon"] = blip.pop("blip_anchored_landing_lon")
+    data["contract_version"] = version
+    return data
+
+
+def test_results_1x_load_only_through_the_upgrader() -> None:
+    # 2.0 (H-013) is a MAJOR version: a 1.x file is refused as it stands and
+    # loads once upgraded, with the landing fields renamed.
+    older = _as_1x(_golden("current", "results_full.json"), "1.8")
+    with pytest.raises(ContractValidationError, match="supports 2.x only"):
+        hel.validate(older)
+    loaded = hel.upgrade_and_validate(older)
+    assert isinstance(loaded.document, ResultsDocument) and loaded.warnings == []
+    assert loaded.document.contract_version == "2.0"
+    assert loaded.document == hel.validate(_golden("current", "results_full.json"))[0]
+
+
 def test_results_require_the_fitted_terminus() -> None:
     data = _golden("current", "results_minimal.json")
     del data["terminus"]
@@ -311,7 +333,7 @@ def test_results_require_the_fitted_terminus() -> None:
 
 
 def test_results_version_is_registered() -> None:
-    assert hel.CONTRACT_VERSIONS["hel.results"] == "1.8"
+    assert hel.CONTRACT_VERSIONS["hel.results"] == "2.0"
 
 
 def test_results_uncertainty_section() -> None:
@@ -358,10 +380,10 @@ def test_results_say_a_range_is_as_searched() -> None:
     assert document.inputs.search_ranges.declination is not None
     assert document.inputs.search_ranges.declination.as_searched is True
     older = _golden("current", "results_full.json")
-    older["contract_version"] = "1.5"
+    older = _as_1x(older, "1.5")
     for rng in older["inputs"]["search_ranges"].values():
         rng.pop("as_searched")
-    document, _ = hel.validate(older)
+    document = hel.upgrade_and_validate(older).document
     assert isinstance(document, ResultsDocument) and document.inputs.search_ranges is not None
     assert document.inputs.search_ranges.declination is not None
     assert document.inputs.search_ranges.declination.as_searched is None
@@ -382,14 +404,14 @@ def test_results_carry_the_calculations_fenrir_made() -> None:
     assert document.inputs.cosmic_velocity_kms is not None
     assert document.inputs.density_mode == "known"
     older = _golden("current", "results_full.json")
-    older["contract_version"] = "1.6"
+    older = _as_1x(older, "1.6")
     for key in ("toughness", "decadal_series"):
         older["forensics"].pop(key)
     older["search"].pop("final_cost")
     older["terminus"].pop("at_search_limit")
     for key in ("cosmic_velocity_kms", "density_mode"):
         older["inputs"].pop(key)
-    document, _ = hel.validate(older)
+    document = hel.upgrade_and_validate(older).document
     assert isinstance(document, ResultsDocument) and document.forensics is not None
     assert document.forensics.toughness is None and document.forensics.decadal_series is None
     assert document.terminus.at_search_limit is None
@@ -442,9 +464,9 @@ def test_results_say_how_well_the_fit_lands_the_finds() -> None:
         assert abs(find.miss_m - (find.along_track_m**2 + find.cross_track_m**2) ** 0.5) < 1e-9
     assert match.max_miss_m == max(f.miss_m for f in match.finds)
     older = _golden("current", "results_full.json")
-    older["contract_version"] = "1.7"
+    older = _as_1x(older, "1.7")
     older.pop("find_match")
-    document, _ = hel.validate(older)
+    document = hel.upgrade_and_validate(older).document
     assert isinstance(document, ResultsDocument) and document.find_match is None
 
 

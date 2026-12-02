@@ -11,7 +11,7 @@ units and reference direction; this page states the rules once.
 | `hel.event` | `event.json` | the analyst, tools | Fenrir, Loki, Kvasir | 1.1 |
 | `hel.radar` | `RADAR_*.json` | Gjallerhorn | Fenrir | 1.3 |
 | `hel.seismo` | `Loki_output/seismo.json` | Loki | Fenrir | 1.1 |
-| `hel.results` | `results.json` (a Fenrir run's outputs) | Fenrir | Fenrir's frontend, Kvasir, other apps | 1.8 |
+| `hel.results` | `results.json` (a Fenrir run's outputs) | Fenrir | Fenrir's frontend, Kvasir, other apps | 2.0 |
 
 - Every file begins with `"contract": "hel.<name>"` and
   `"contract_version": "MAJOR.MINOR"`.
@@ -89,7 +89,9 @@ layout found in the recovered-falls archive:
 - events: the `terminus` and `luminous_end` layouts, and the
   spreadsheet-style labels;
 - radar: the legacy export and its oldest layout;
-- seismo: Loki's own version 1.1.0.
+- seismo: Loki's own version 1.1.0;
+- results: 1.x files, to 2.0 (each blip's landing is the blip-anchored
+  site, and `radar_corrected_landing_*` is `blip_anchored_landing_*`).
 
 The upgrader never edits a file in place. It keeps unknown fields, and it
 reports every change in plain words. Nothing is dropped silently.

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "hel.results/1.8",
+  "$id": "hel.results/2.0",
   "title": "ResultsDocument",
   "$defs": {
     "AnalysisInputs": {
@@ -433,41 +433,25 @@
           "description": "As crossing_utm_easting_m: UTM northing, m."
         },
         "landing_lat": {
-          "anyOf": [
-            {
-              "maximum": 90.0,
-              "minimum": -90.0,
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Canonical landing site (radar-corrected; as calculated in Centerline Alignment, where an unsolved blip has none). Latitude, degrees north (WGS84)."
-        },
-        "landing_lon": {
-          "anyOf": [
-            {
-              "maximum": 180.0,
-              "minimum": -180.0,
-              "type": "number"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "As landing_lat. Longitude, degrees east (WGS84)."
-        },
-        "radar_corrected_landing_lat": {
-          "description": "Landing flown on from the blip's observed position. Latitude, degrees north (WGS84).",
+          "description": "The blip's landing site, in every analysis mode (2.0): its fitted mass flown to the ground from the blip's own observed position, as blip_anchored_landing_lat. Latitude, degrees north (WGS84).",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
-        "radar_corrected_landing_lon": {
-          "description": "As radar_corrected_landing_lat. Longitude, degrees east (WGS84).",
+        "landing_lon": {
+          "description": "As landing_lat. Longitude, degrees east (WGS84).",
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "type": "number"
+        },
+        "blip_anchored_landing_lat": {
+          "description": "Landing flown on from the blip's observed position, with the velocity the fitted mass had at the blip's altitude (2.0; 1.x radar_corrected_landing_lat). Latitude, degrees north (WGS84).",
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "type": "number"
+        },
+        "blip_anchored_landing_lon": {
+          "description": "As blip_anchored_landing_lat. Longitude, degrees east (WGS84).",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
@@ -497,8 +481,10 @@
         "range_to_radar_m",
         "time_after_terminus_s",
         "status",
-        "radar_corrected_landing_lat",
-        "radar_corrected_landing_lon"
+        "landing_lat",
+        "landing_lon",
+        "blip_anchored_landing_lat",
+        "blip_anchored_landing_lon"
       ],
       "title": "BlipResult",
       "type": "object"

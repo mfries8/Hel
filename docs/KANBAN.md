@@ -12,6 +12,11 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-013` `hel.results` 2.0 (MAJOR): each blip's landing is the
+  blip-anchored site in every mode, and `radar_corrected_landing_*` is
+  `blip_anchored_landing_*`; `hel upgrade` converts 1.x (released in
+  v2.0.0; Fenrir F-076 writes it; Kvasir K-014 reads it).
+  Archive: [H-013](specs/done/H-013-results-blip-anchored-landing.md)
 - `H-012` The meteorite's classification (`hel.event` 1.1) and how well a
   fit lands the finds (`hel.results` 1.8) (released in v1.12.0; Fenrir
   F-068 writes `find_match`; Kvasir reads both).

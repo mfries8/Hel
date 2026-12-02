@@ -43,6 +43,12 @@ Version history:
 - **1.8** (2026-11-29): ``find_match``, how far each recovered meteorite
   lies from where the fitted terminus lands its mass (H-012, with Fenrir
   F-068).
+- **2.0** (2026-12-01): MAJOR. Each blip's ``landing_lat``/``landing_lon``
+  is the blip-anchored site in every analysis mode (in 1.x, Centerline
+  Alignment wrote the site flown from the fitted terminus there), and is
+  required; ``radar_corrected_landing_lat``/``_lon`` is renamed
+  ``blip_anchored_landing_lat``/``_lon`` (H-013, with Fenrir F-076).
+  ``hel upgrade`` converts 1.x files.
 """
 
 from __future__ import annotations
@@ -54,8 +60,8 @@ from pydantic import Field, field_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.results"
-CONTRACT_VERSION = "1.8"
-SUPPORTED_MAJOR = 1
+CONTRACT_VERSION = "2.0"
+SUPPORTED_MAJOR = 2
 
 AnalysisMode = Literal[
     "simple", "algebraic_surrogate", "centerline_alignment", "full_parameter_refinement"
@@ -419,25 +425,27 @@ class BlipResult(HelModel):
     crossing_utm_northing_m: float | None = Field(
         default=None, description="As crossing_utm_easting_m: UTM northing, m."
     )
-    landing_lat: float | None = Field(
-        default=None,
+    landing_lat: float = Field(
         ge=-90.0,
         le=90.0,
         description=(
-            "Canonical landing site (radar-corrected; as calculated in "
-            "Centerline Alignment, where an unsolved blip has none). " + _LAT
+            "The blip's landing site, in every analysis mode (2.0): its fitted "
+            "mass flown to the ground from the blip's own observed position, "
+            "as blip_anchored_landing_lat. " + _LAT
         ),
     )
-    landing_lon: float | None = Field(
-        default=None, ge=-180.0, le=180.0, description="As landing_lat. " + _LON
-    )
-    radar_corrected_landing_lat: float = Field(
+    landing_lon: float = Field(ge=-180.0, le=180.0, description="As landing_lat. " + _LON)
+    blip_anchored_landing_lat: float = Field(
         ge=-90.0,
         le=90.0,
-        description="Landing flown on from the blip's observed position. " + _LAT,
+        description=(
+            "Landing flown on from the blip's observed position, with the velocity "
+            "the fitted mass had at the blip's altitude (2.0; 1.x "
+            "radar_corrected_landing_lat). " + _LAT
+        ),
     )
-    radar_corrected_landing_lon: float = Field(
-        ge=-180.0, le=180.0, description="As radar_corrected_landing_lat. " + _LON
+    blip_anchored_landing_lon: float = Field(
+        ge=-180.0, le=180.0, description="As blip_anchored_landing_lat. " + _LON
     )
     reverse: ReverseDiagnostic | None = None
 

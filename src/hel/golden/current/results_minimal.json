@@ -1,6 +1,6 @@
 {
   "contract": "hel.results",
-  "contract_version": "1.0",
+  "contract_version": "2.0",
   "event_id": "PF_2003",
   "run": {
     "run_id": "20261015T120000Z-simple-0a1b2c",
@@ -63,8 +63,8 @@
       "mass_kg": 0.020,
       "landing_lat": 41.4636,
       "landing_lon": -87.6587,
-      "radar_corrected_landing_lat": 41.4636,
-      "radar_corrected_landing_lon": -87.6587
+      "blip_anchored_landing_lat": 41.4636,
+      "blip_anchored_landing_lon": -87.6587
     }
   ],
   "reverse_offsets": {

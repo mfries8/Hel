@@ -11,7 +11,7 @@ import pytest
 
 import hel
 from hel import NotAContractFileError
-from hel.upgrade import upgrade_event, upgrade_radar, upgrade_seismo
+from hel.upgrade import upgrade_event, upgrade_radar, upgrade_results, upgrade_seismo
 
 GOLDEN = Path(hel.__file__).parent / "golden"
 LEGACY_NAMES = sorted(p.name for p in (GOLDEN / "legacy").glob("*.json"))
@@ -273,6 +273,8 @@ def test_non_contract_data_is_refused(data: Any) -> None:
         ("event_minimal.json", "hel.event"),
         ("radar_minimal.json", "hel.radar"),
         ("seismo_minimal.json", "hel.seismo"),
+        ("results_minimal.json", "hel.results"),
+        ("results_full.json", "hel.results"),
     ],
 )
 def test_current_files_pass_through_unchanged(name: str, contract: str) -> None:
@@ -293,3 +295,29 @@ def test_radar_oldest_per_product_times_are_converted_and_empties_dropped() -> N
     assert upgraded["velocity_time"].endswith("Z")
     assert "dual_pol_time" not in upgraded and "timeD" not in upgraded
     assert any("dropped empty 'timeD'" in c for c in result.changes)
+
+
+# --- results ----------------------------------------------------------------------
+
+
+def test_results_1x_landing_is_the_blip_anchored_site_in_every_mode() -> None:
+    legacy = _read("legacy", "results_1_x.json")
+    result = upgrade_results(legacy)
+    assert result.layout == "1.x" and result.document["contract_version"] == "2.0"
+    for old, new in zip(legacy["blips"], result.document["blips"], strict=True):
+        assert "radar_corrected_landing_lat" not in new
+        site = (old["radar_corrected_landing_lat"], old["radar_corrected_landing_lon"])
+        assert (new["landing_lat"], new["landing_lon"]) == site
+        assert (new["blip_anchored_landing_lat"], new["blip_anchored_landing_lon"]) == site
+    # The terminus-flown site Centerline Alignment wrote on one blip, and the
+    # blip it left without a landing, are both reported.
+    assert "(3 blips)" in result.changes[0]
+    assert "on 2 blips" in result.changes[1] and "Centerline Alignment" in result.changes[1]
+    assert "1.0 -> 2.0" in result.changes[2]
+
+
+def test_results_other_majors_are_left_for_validation_to_refuse() -> None:
+    data = _read("current", "results_minimal.json")
+    data["contract_version"] = "3.0"
+    result = upgrade_results(data)
+    assert result.layout == "current" and not result.changed and result.document == data

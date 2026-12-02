@@ -1160,21 +1160,21 @@ export interface BlipResult {
    */
   crossing_utm_northing_m?: number | null;
   /**
-   * Canonical landing site (radar-corrected; as calculated in Centerline Alignment, where an unsolved blip has none). Latitude, degrees north (WGS84).
+   * The blip's landing site, in every analysis mode (2.0): its fitted mass flown to the ground from the blip's own observed position, as blip_anchored_landing_lat. Latitude, degrees north (WGS84).
    */
-  landing_lat?: number | null;
+  landing_lat: number;
   /**
    * As landing_lat. Longitude, degrees east (WGS84).
    */
-  landing_lon?: number | null;
+  landing_lon: number;
   /**
-   * Landing flown on from the blip's observed position. Latitude, degrees north (WGS84).
+   * Landing flown on from the blip's observed position, with the velocity the fitted mass had at the blip's altitude (2.0; 1.x radar_corrected_landing_lat). Latitude, degrees north (WGS84).
    */
-  radar_corrected_landing_lat: number;
+  blip_anchored_landing_lat: number;
   /**
-   * As radar_corrected_landing_lat. Longitude, degrees east (WGS84).
+   * As blip_anchored_landing_lat. Longitude, degrees east (WGS84).
    */
-  radar_corrected_landing_lon: number;
+  blip_anchored_landing_lon: number;
   reverse?: ReverseDiagnostic | null;
   [k: string]: unknown;
 }
