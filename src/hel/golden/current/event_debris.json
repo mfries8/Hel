@@ -1,0 +1,29 @@
+{
+  "contract": "hel.event",
+  "contract_version": "1.2",
+  "event_id": "Shenzhou-15",
+  "luminous_end": {
+    "time_utc": "2024-04-02T08:40:48Z",
+    "lat": 34.1215019,
+    "lon": -120.596458,
+    "altitude_m": 100000.0,
+    "terminus_speed_mps": 7800.0,
+    "azimuth_deg": 70.0,
+    "declination_deg": 1.2
+  },
+  "initiation_point": {
+    "time_utc": "2024-04-02T08:40:48Z",
+    "lat": 34.1215019,
+    "lon": -120.596458,
+    "altitude_m": 100000.0,
+    "initiation_speed_mps": 7800.0,
+    "azimuth_deg": 70.0,
+    "declination_deg": 1.2
+  },
+  "meteorite_properties": {
+    "density_kg_m3": 7000.0,
+    "density_mode": "literature",
+    "pre_atmospheric_mass_kg": 1050.0
+  },
+  "finds": []
+}

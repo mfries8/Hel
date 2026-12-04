@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "hel.event/1.1",
+  "$id": "hel.event/1.2",
   "title": "EventDocument",
   "$defs": {
     "Find": {
@@ -31,6 +31,62 @@
         "mass_kg"
       ],
       "title": "Find",
+      "type": "object"
+    },
+    "InitiationPoint": {
+      "additionalProperties": true,
+      "description": "Where a space-debris reentry was first located: the start of its track.\n\nA debris event's known point is where the reentry was first seen, and the\ndebris travels on down-range of it, so it is not a luminous-flight end\n(1.2). Readers that model debris (Loki-SpaceDebris, Fenrir-SpaceDebris)\ntake this point as the track's start. ``luminous_end`` stays required in\n1.x, so a debris file also carries it for readers that predate this block.",
+      "properties": {
+        "time_utc": {
+          "description": "Time the reentry was first located (UTC).",
+          "format": "date-time",
+          "type": "string"
+        },
+        "lat": {
+          "description": "Latitude, degrees north (WGS84).",
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "type": "number"
+        },
+        "lon": {
+          "description": "Longitude, degrees east (WGS84).",
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "type": "number"
+        },
+        "altitude_m": {
+          "description": "Altitude above mean sea level, metres.",
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        "initiation_speed_mps": {
+          "description": "Speed at the initiation point, m/s. For a reentry this is usually the orbital (inertial) speed, about 7800 m/s.",
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        "azimuth_deg": {
+          "description": "Direction of travel, degrees clockwise from true north.",
+          "maximum": 360.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "declination_deg": {
+          "description": "Trajectory angle below horizontal, degrees.",
+          "maximum": 90.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "time_utc",
+        "lat",
+        "lon",
+        "altitude_m",
+        "initiation_speed_mps",
+        "azimuth_deg",
+        "declination_deg"
+      ],
+      "title": "InitiationPoint",
       "type": "object"
     },
     "LuminousEnd": {
@@ -351,6 +407,18 @@
     },
     "luminous_end": {
       "$ref": "#/$defs/LuminousEnd"
+    },
+    "initiation_point": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/InitiationPoint"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Space-debris events only (1.2): where the reentry was first located, the start of the debris track."
     },
     "luminous_start": {
       "anyOf": [

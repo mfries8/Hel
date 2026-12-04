@@ -17,6 +17,9 @@ Version history:
   ``speed_mps``); ``hel upgrade`` converts them.
 - **1.1** (2026-11-29): ``meteorite_properties.classification``, the
   meteorite's published classification (H-012).
+- **1.2** (2026-12-04): ``initiation_point``, where a space-debris reentry
+  was first located: the start of its track, not the end of luminous flight
+  (H-014).
 """
 
 from __future__ import annotations
@@ -28,7 +31,7 @@ from pydantic import Field, field_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.event"
-CONTRACT_VERSION = "1.1"
+CONTRACT_VERSION = "1.2"
 SUPPORTED_MAJOR = 1
 
 
@@ -81,6 +84,37 @@ class LuminousStart(HelModel):
     )
     declination_deg: float | None = Field(
         default=None, ge=0.0, le=90.0, description="Trajectory angle below horizontal, degrees."
+    )
+
+
+class InitiationPoint(HelModel):
+    """Where a space-debris reentry was first located: the start of its track.
+
+    A debris event's known point is where the reentry was first seen, and the
+    debris travels on down-range of it, so it is not a luminous-flight end
+    (1.2). Readers that model debris (Loki-SpaceDebris, Fenrir-SpaceDebris)
+    take this point as the track's start. ``luminous_end`` stays required in
+    1.x, so a debris file also carries it for readers that predate this block.
+    """
+
+    time_utc: UtcDatetime = Field(description="Time the reentry was first located (UTC).")
+    lat: float = Field(ge=-90.0, le=90.0, description="Latitude, degrees north (WGS84).")
+    lon: float = Field(ge=-180.0, le=180.0, description="Longitude, degrees east (WGS84).")
+    altitude_m: float = Field(gt=0.0, description="Altitude above mean sea level, metres.")
+    initiation_speed_mps: float = Field(
+        gt=0.0,
+        description=(
+            "Speed at the initiation point, m/s. For a reentry this is usually "
+            "the orbital (inertial) speed, about 7800 m/s."
+        ),
+    )
+    azimuth_deg: float = Field(
+        ge=0.0,
+        le=360.0,
+        description="Direction of travel, degrees clockwise from true north.",
+    )
+    declination_deg: float = Field(
+        ge=0.0, le=90.0, description="Trajectory angle below horizontal, degrees."
     )
 
 
@@ -156,6 +190,13 @@ class EventDocument(HelModel):
     contract_version: str = Field(description="Contract version, MAJOR.MINOR (e.g. '1.0').")
     event_id: str = Field(min_length=1, description="Short identifier for the fall.")
     luminous_end: LuminousEnd
+    initiation_point: InitiationPoint | None = Field(
+        default=None,
+        description=(
+            "Space-debris events only (1.2): where the reentry was first located, "
+            "the start of the debris track."
+        ),
+    )
     luminous_start: LuminousStart | None = None
     luminous_trajectory: list[TrajectoryPoint] | None = None
     entry_speed_mps: float | None = Field(

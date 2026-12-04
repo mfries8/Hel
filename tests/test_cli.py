@@ -18,7 +18,7 @@ def test_load_upgrades_and_validates_a_legacy_file() -> None:
     loaded = hel.load(GOLDEN / "legacy" / "event_terminus.json")
     assert loaded.contract == "hel.event"
     assert loaded.upgrade.changed
-    assert loaded.document.contract_version == "1.1"
+    assert loaded.document.contract_version == "1.2"
 
 
 def test_validate_reports_ok_legacy_and_failures(

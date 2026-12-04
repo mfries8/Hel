@@ -8,7 +8,7 @@ units and reference direction; this page states the rules once.
 
 | Contract | File | Written by | Read by | Version |
 | --- | --- | --- | --- | --- |
-| `hel.event` | `event.json` | the analyst, tools | Fenrir, Loki, Kvasir | 1.1 |
+| `hel.event` | `event.json` | the analyst, tools | Fenrir, Loki, Kvasir, Fenrir-SpaceDebris, Loki-SpaceDebris | 1.2 |
 | `hel.radar` | `RADAR_*.json` | Gjallerhorn | Fenrir | 1.3 |
 | `hel.seismo` | `Loki_output/seismo.json` | Loki | Fenrir | 1.1 |
 | `hel.results` | `results.json` (a Fenrir run's outputs) | Fenrir | Fenrir's frontend, Kvasir, other apps | 2.0 |

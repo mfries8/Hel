@@ -103,7 +103,7 @@ def test_validation_error_message_is_capped() -> None:
 # --- hel.event ----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", ["event_minimal.json", "event_full.json"])
+@pytest.mark.parametrize("name", ["event_minimal.json", "event_full.json", "event_debris.json"])
 def test_event_golden_files_validate(name: str) -> None:
     document, warnings = hel.validate(_golden("current", name))
     assert isinstance(document, EventDocument)
@@ -130,6 +130,28 @@ def test_event_rejects_blank_id_and_bad_ranges() -> None:
     bad["mass_lost_pct"] = 101.0
     with pytest.raises(ContractValidationError, match="mass_lost_pct"):
         hel.validate(bad)
+
+
+def test_a_debris_event_carries_its_initiation_point() -> None:
+    # 1.2 (H-014): a debris reentry's first-located point, the start of its
+    # track; optional, and absent from meteorite files.
+    document, _ = hel.validate(_golden("current", "event_debris.json"))
+    assert isinstance(document, EventDocument) and document.initiation_point is not None
+    start = document.initiation_point
+    assert start.initiation_speed_mps == 7800.0 and start.declination_deg == 1.2
+    assert hel.CONTRACT_VERSIONS["hel.event"] == "1.2"
+    meteorite, _ = hel.validate(_golden("current", "event_full.json"))
+    assert isinstance(meteorite, EventDocument) and meteorite.initiation_point is None
+    older = _golden("current", "event_debris.json")
+    older["contract_version"] = "1.1"
+    older.pop("initiation_point")
+    document, _ = hel.validate(older)
+    assert isinstance(document, EventDocument) and document.initiation_point is None
+    for key, value in (("initiation_speed_mps", 0.0), ("azimuth_deg", 400.0)):
+        bad = _golden("current", "event_debris.json")
+        bad["initiation_point"][key] = value
+        with pytest.raises(ContractValidationError, match=key):
+            hel.validate(bad)
 
 
 # --- hel.radar ----------------------------------------------------------------------
@@ -441,7 +463,6 @@ def test_an_event_carries_its_classification() -> None:
     document, _ = hel.validate(_golden("current", "event_full.json"))
     assert isinstance(document, EventDocument) and document.meteorite_properties is not None
     assert document.meteorite_properties.classification == "L5"
-    assert hel.CONTRACT_VERSIONS["hel.event"] == "1.1"
     older = _golden("current", "event_full.json")
     older["contract_version"] = "1.0"
     older["meteorite_properties"].pop("classification")

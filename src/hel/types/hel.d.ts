@@ -16,6 +16,10 @@ export interface EventDocument {
    */
   event_id: string;
   luminous_end: LuminousEnd;
+  /**
+   * Space-debris events only (1.2): where the reentry was first located, the start of the debris track.
+   */
+  initiation_point?: InitiationPoint | null;
   luminous_start?: LuminousStart | null;
   luminous_trajectory?: TrajectoryPoint[] | null;
   /**
@@ -78,6 +82,46 @@ export interface LuminousEnd {
   azimuth_deg: number;
   /**
    * Trajectory angle below horizontal, degrees (90 = vertical).
+   */
+  declination_deg: number;
+  [k: string]: unknown;
+}
+/**
+ * Where a space-debris reentry was first located: the start of its track.
+ *
+ * A debris event's known point is where the reentry was first seen, and the
+ * debris travels on down-range of it, so it is not a luminous-flight end
+ * (1.2). Readers that model debris (Loki-SpaceDebris, Fenrir-SpaceDebris)
+ * take this point as the track's start. ``luminous_end`` stays required in
+ * 1.x, so a debris file also carries it for readers that predate this block.
+ */
+export interface InitiationPoint {
+  /**
+   * Time the reentry was first located (UTC).
+   */
+  time_utc: string;
+  /**
+   * Latitude, degrees north (WGS84).
+   */
+  lat: number;
+  /**
+   * Longitude, degrees east (WGS84).
+   */
+  lon: number;
+  /**
+   * Altitude above mean sea level, metres.
+   */
+  altitude_m: number;
+  /**
+   * Speed at the initiation point, m/s. For a reentry this is usually the orbital (inertial) speed, about 7800 m/s.
+   */
+  initiation_speed_mps: number;
+  /**
+   * Direction of travel, degrees clockwise from true north.
+   */
+  azimuth_deg: number;
+  /**
+   * Trajectory angle below horizontal, degrees.
    */
   declination_deg: number;
   [k: string]: unknown;

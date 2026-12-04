@@ -12,6 +12,9 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-014` A debris reentry's initiation point, `hel.event` 1.2 (released in
+  v2.1.0; Loki-SpaceDebris SPEC-071 reads it; Fenrir-SpaceDebris reads it).
+  Archive: [H-014](specs/done/H-014-event-initiation-point.md)
 - `H-013` `hel.results` 2.0 (MAJOR): each blip's landing is the
   blip-anchored site in every mode, and `radar_corrected_landing_*` is
   `blip_anchored_landing_*`; `hel upgrade` converts 1.x (released in

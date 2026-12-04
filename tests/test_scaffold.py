@@ -21,7 +21,7 @@ def _hash(word: str) -> str:
 
 
 def test_package_exposes_version() -> None:
-    assert hel.__version__ == "2.0.0"
+    assert hel.__version__ == "2.1.0"
 
 
 def test_normalize_word_folds_case_and_accents() -> None:

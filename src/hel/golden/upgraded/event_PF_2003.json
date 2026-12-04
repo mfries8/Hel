@@ -1,6 +1,6 @@
 {
   "contract": "hel.event",
-  "contract_version": "1.1",
+  "contract_version": "1.2",
   "event_id": "PF_2003",
   "luminous_end": {
     "time_utc": "2003-03-27T05:50:26.4Z",

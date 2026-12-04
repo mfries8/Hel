@@ -3,6 +3,21 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 2.1.0 (2026-12-04)
+
+Contracts: `hel.event` 1.2 (`hel.radar` 1.3, `hel.seismo` 1.1,
+`hel.results` 2.0 unchanged).
+
+### Added
+
+- `hel.event` 1.2, a MINOR version (H-014, with Loki-SpaceDebris SPEC-071):
+  an optional `initiation_point` block (`InitiationPoint`) for space-debris
+  events. It is where the reentry was first located: the start of the
+  debris track, not the end of luminous flight. It has the luminous end's
+  fields, with `initiation_speed_mps` for the speed. `luminous_end` stays
+  required, so a debris file carries both until a MAJOR version. New golden
+  file `current/event_debris.json` (Shenzhou-15). `hel upgrade` writes 1.2.
+
 ## 2.0.0 (2026-12-01)
 
 Contracts: `hel.results` 2.0 (`hel.event` 1.1, `hel.radar` 1.3,
