@@ -15,7 +15,7 @@ Contracts: `hel.radar` 1.4 (`hel.event` 1.2, `hel.seismo` 1.1,
   scored on five moments, TDWR on reflectivity and spectrum width, each
   against its own frozen reference (`recovered falls 2026-12-09`) and
   threshold (the 95th percentile of the falls' own blips).
-- `hel.radar` 1.4, a MINOR version (H-015, with Gjallerhorn G-027 and Kvasir
+- `hel.radar` 1.4, a MINOR version (H-015, with Gjallerhorn G-028 and Kvasir
   K-025): an optional `mpr` block on a sweep. `hel upgrade` writes 1.4 and
   adds no score.
 

@@ -33,7 +33,7 @@ Version history:
   nominal elevation, or entered by the analyst, not taken from each ray's
   own elevation.
 - **1.4** (2026-12-09): optional ``mpr`` on a sweep (H-015, with Gjallerhorn
-  G-027 and Kvasir K-025): the Multi-Parameter Radar score of the sweep's
+  G-028 and Kvasir K-025): the Multi-Parameter Radar score of the sweep's
   blip, how meteorite-like its radar values are (``hel.mpr``).
 """
 
