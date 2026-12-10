@@ -9,7 +9,7 @@ units and reference direction; this page states the rules once.
 | Contract | File | Written by | Read by | Version |
 | --- | --- | --- | --- | --- |
 | `hel.event` | `event.json` | the analyst, tools | Fenrir, Loki, Kvasir, Fenrir-SpaceDebris, Loki-SpaceDebris | 1.2 |
-| `hel.radar` | `RADAR_*.json` | Gjallerhorn | Fenrir | 1.3 |
+| `hel.radar` | `RADAR_*.json` | Gjallerhorn | Fenrir | 1.4 |
 | `hel.seismo` | `Loki_output/seismo.json` | Loki | Fenrir | 1.1 |
 | `hel.results` | `results.json` (a Fenrir run's outputs) | Fenrir | Fenrir's frontend, Kvasir, other apps | 2.0 |
 
@@ -71,6 +71,18 @@ Every network's products use one canonical name (`hel.radar.PRODUCTS`):
 
 `hel upgrade` renames the known aliases (`cross_correlation_ratio`,
 `corr_coeff`, `diff_reflectivity`, `diff_phase`).
+
+## Multi-Parameter Radar score
+
+`hel.mpr` scores a blip against the recovered meteorite falls (H-015):
+the median of its pixels per moment (differential phase: circular mean),
+each moment's distance from the falls' mean over their spread on that side,
+and the root mean square of those z values. NEXRAD uses reflectivity,
+spectrum width, differential reflectivity, correlation coefficient and
+differential phase; TDWR uses reflectivity and spectrum width; velocity is
+never used. Each radar type has its own reference and threshold, frozen in
+`hel.mpr`. A sweep may carry its score in `mpr` (`hel.radar` 1.4); every
+app computes it with `hel.mpr`, never its own copy of the formula.
 
 ## Detection floor
 

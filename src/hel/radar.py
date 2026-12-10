@@ -32,6 +32,9 @@ Version history:
   with Gjallerhorn G-019): its altitudes were recomputed from the sweep's
   nominal elevation, or entered by the analyst, not taken from each ray's
   own elevation.
+- **1.4** (2026-12-09): optional ``mpr`` on a sweep (H-015, with Gjallerhorn
+  G-027 and Kvasir K-025): the Multi-Parameter Radar score of the sweep's
+  blip, how meteorite-like its radar values are (``hel.mpr``).
 """
 
 from __future__ import annotations
@@ -43,7 +46,7 @@ from pydantic import Field, field_validator, model_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.radar"
-CONTRACT_VERSION = "1.3"
+CONTRACT_VERSION = "1.4"
 SUPPORTED_MAJOR = 1
 
 # Canonical radar product names and their units. Every network's product is
@@ -264,6 +267,53 @@ class AltitudeSource(HelModel):
         return self
 
 
+class MprMoment(HelModel):
+    """One moment of a blip's Multi-Parameter Radar score (``hel.mpr``)."""
+
+    value: float = Field(
+        description=(
+            "The blip's value: its pixels' median, in the moment's unit "
+            "(PRODUCTS); for differential_phase, their circular mean, degrees."
+        )
+    )
+    z: float = Field(
+        description=(
+            "Distance from the recovered meteorite falls' mean, in their "
+            "standard deviations on that side of the mean (negative below), "
+            "dimensionless."
+        )
+    )
+
+
+class MprScore(HelModel):
+    """A blip's Multi-Parameter Radar score (1.4): how meteorite-like its radar values are."""
+
+    score: float = Field(
+        ge=0.0,
+        description=(
+            "Root mean square of the moments' z, dimensionless: 0 is exactly "
+            "typical of a recovered meteorite fall."
+        ),
+    )
+    radar_type: Literal["NEXRAD", "TDWR"] = Field(
+        description="Which reference it was scored against."
+    )
+    reference: str = Field(
+        min_length=1, description="Name of the reference (hel.mpr.REFERENCE_NAME)."
+    )
+    threshold: float = Field(
+        gt=0.0,
+        description=(
+            "The 95th percentile of the recovered falls' own blips' scores, "
+            "dimensionless; above it the blip is outside their range."
+        ),
+    )
+    outside: bool = Field(description="True when score > threshold.")
+    moments: dict[str, MprMoment] = Field(
+        min_length=1, description="Each moment used, by canonical product name."
+    )
+
+
 class Sweep(HelModel):
     """One radar sweep (one elevation scan) and its selected pixels."""
 
@@ -353,6 +403,10 @@ class Sweep(HelModel):
     altitude_source: AltitudeSource | None = Field(
         default=None,
         description="How its altitudes were obtained, when not from each ray's elevation (1.3).",
+    )
+    mpr: MprScore | None = Field(
+        default=None,
+        description="Multi-Parameter Radar score of its blip, NEXRAD and TDWR only (1.4).",
     )
 
 

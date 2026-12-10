@@ -1,6 +1,6 @@
 {
   "contract": "hel.radar",
-  "contract_version": "1.3",
+  "contract_version": "1.4",
   "file_name": "RADAR_Example",
   "producer": {"name": "Gjallerhorn", "version": "1.0.0"},
   "sweeps": [
@@ -33,6 +33,17 @@
         "note": "Ray elevations unusable; height from the neighbouring sweep's blip.",
         "by": "Gjallerhorn",
         "at": "2026-11-04T12:00:00Z"
+      },
+      "mpr": {
+        "score": 2.3292, "radar_type": "NEXRAD", "reference": "recovered falls 2026-12-09",
+        "threshold": 1.8165, "outside": true,
+        "moments": {
+          "reflectivity": {"value": 13.75, "z": 2.0943},
+          "spectrum_width": {"value": 2.0, "z": -1.2683},
+          "differential_reflectivity": {"value": 0.8, "z": 0.1369},
+          "correlation_coefficient": {"value": 0.42, "z": -4.5902},
+          "differential_phase": {"value": 61.0, "z": 0.2067}
+        }
       },
       "pixels": [
         {

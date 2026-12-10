@@ -23,7 +23,7 @@ never an app's copy. The rules every contract follows are in
 
 from __future__ import annotations
 
-from hel import event, radar, results, seismo
+from hel import event, mpr, radar, results, seismo
 from hel.upgrade import NotAContractFileError, UpgradeResult, upgrade
 from hel.validate import (
     ContractValidationError,
@@ -33,7 +33,7 @@ from hel.validate import (
     validate,
 )
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 # Every contract and the version this release of Hel writes.
 CONTRACT_VERSIONS: dict[str, str] = {
@@ -52,6 +52,7 @@ __all__ = [
     "__version__",
     "event",
     "load",
+    "mpr",
     "radar",
     "results",
     "seismo",

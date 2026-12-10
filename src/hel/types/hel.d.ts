@@ -390,6 +390,10 @@ export interface Sweep {
    * How its altitudes were obtained, when not from each ray's elevation (1.3).
    */
   altitude_source?: AltitudeSource | null;
+  /**
+   * Multi-Parameter Radar score of its blip, NEXRAD and TDWR only (1.4).
+   */
+  mpr?: MprScore | null;
   [k: string]: unknown;
 }
 /**
@@ -638,6 +642,52 @@ export interface AltitudeSource {
    * When it was recorded (UTC).
    */
   at: string;
+  [k: string]: unknown;
+}
+/**
+ * A blip's Multi-Parameter Radar score (1.4): how meteorite-like its radar values are.
+ */
+export interface MprScore {
+  /**
+   * Root mean square of the moments' z, dimensionless: 0 is exactly typical of a recovered meteorite fall.
+   */
+  score: number;
+  /**
+   * Which reference it was scored against.
+   */
+  radar_type: "NEXRAD" | "TDWR";
+  /**
+   * Name of the reference (hel.mpr.REFERENCE_NAME).
+   */
+  reference: string;
+  /**
+   * The 95th percentile of the recovered falls' own blips' scores, dimensionless; above it the blip is outside their range.
+   */
+  threshold: number;
+  /**
+   * True when score > threshold.
+   */
+  outside: boolean;
+  /**
+   * Each moment used, by canonical product name.
+   */
+  moments: {
+    [k: string]: MprMoment;
+  };
+  [k: string]: unknown;
+}
+/**
+ * One moment of a blip's Multi-Parameter Radar score (``hel.mpr``).
+ */
+export interface MprMoment {
+  /**
+   * The blip's value: its pixels' median, in the moment's unit (PRODUCTS); for differential_phase, their circular mean, degrees.
+   */
+  value: number;
+  /**
+   * Distance from the recovered meteorite falls' mean, in their standard deviations on that side of the mean (negative below), dimensionless.
+   */
+  z: number;
   [k: string]: unknown;
 }
 /**

@@ -3,6 +3,26 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 2.2.0 (2026-12-09)
+
+Contracts: `hel.radar` 1.4 (`hel.event` 1.2, `hel.seismo` 1.1,
+`hel.results` 2.0 unchanged).
+
+### Added
+
+- `hel.mpr` (H-015): the Multi-Parameter Radar score of a blip, how far its
+  radar values are from the recovered meteorite falls' blips. NEXRAD is
+  scored on five moments, TDWR on reflectivity and spectrum width, each
+  against its own frozen reference (`recovered falls 2026-12-09`) and
+  threshold (the 95th percentile of the falls' own blips).
+- `hel.radar` 1.4, a MINOR version (H-015, with Gjallerhorn G-027 and Kvasir
+  K-025): an optional `mpr` block on a sweep. `hel upgrade` writes 1.4 and
+  adds no score.
+
+### Notes
+
+- 2.1.0 was not tagged; v2.2.0 is the first tag with `hel.event` 1.2.
+
 ## 2.1.0 (2026-12-04)
 
 Contracts: `hel.event` 1.2 (`hel.radar` 1.3, `hel.seismo` 1.1,

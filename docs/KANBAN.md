@@ -12,6 +12,10 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-015` The Multi-Parameter Radar score: `hel.mpr` (frozen reference from
+  the recovered falls, NEXRAD and TDWR) and `hel.radar` 1.4's optional
+  `sweep.mpr` (released in v2.2.0; Gjallerhorn G-027 writes it, Kvasir
+  K-025 computes it). Archive: [H-015](specs/done/H-015-radar-mpr.md)
 - `H-014` A debris reentry's initiation point, `hel.event` 1.2 (released in
   v2.1.0; Loki-SpaceDebris SPEC-071 reads it; Fenrir-SpaceDebris reads it).
   Archive: [H-014](specs/done/H-014-event-initiation-point.md)

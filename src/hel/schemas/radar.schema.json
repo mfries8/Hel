@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "hel.radar/1.3",
+  "$id": "hel.radar/1.4",
   "title": "RadarDocument",
   "$defs": {
     "AltitudeSource": {
@@ -250,6 +250,77 @@
         "at"
       ],
       "title": "Exclusion",
+      "type": "object"
+    },
+    "MprMoment": {
+      "additionalProperties": true,
+      "description": "One moment of a blip's Multi-Parameter Radar score (``hel.mpr``).",
+      "properties": {
+        "value": {
+          "description": "The blip's value: its pixels' median, in the moment's unit (PRODUCTS); for differential_phase, their circular mean, degrees.",
+          "type": "number"
+        },
+        "z": {
+          "description": "Distance from the recovered meteorite falls' mean, in their standard deviations on that side of the mean (negative below), dimensionless.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "z"
+      ],
+      "title": "MprMoment",
+      "type": "object"
+    },
+    "MprScore": {
+      "additionalProperties": true,
+      "description": "A blip's Multi-Parameter Radar score (1.4): how meteorite-like its radar values are.",
+      "properties": {
+        "score": {
+          "description": "Root mean square of the moments' z, dimensionless: 0 is exactly typical of a recovered meteorite fall.",
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "radar_type": {
+          "description": "Which reference it was scored against.",
+          "enum": [
+            "NEXRAD",
+            "TDWR"
+          ],
+          "type": "string"
+        },
+        "reference": {
+          "description": "Name of the reference (hel.mpr.REFERENCE_NAME).",
+          "minLength": 1,
+          "type": "string"
+        },
+        "threshold": {
+          "description": "The 95th percentile of the recovered falls' own blips' scores, dimensionless; above it the blip is outside their range.",
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        "outside": {
+          "description": "True when score > threshold.",
+          "type": "boolean"
+        },
+        "moments": {
+          "additionalProperties": {
+            "$ref": "#/$defs/MprMoment"
+          },
+          "description": "Each moment used, by canonical product name.",
+          "minProperties": 1,
+          "type": "object"
+        }
+      },
+      "required": [
+        "score",
+        "radar_type",
+        "reference",
+        "threshold",
+        "outside",
+        "moments"
+      ],
+      "title": "MprScore",
       "type": "object"
     },
     "Pixel": {
@@ -1154,6 +1225,18 @@
           ],
           "default": null,
           "description": "How its altitudes were obtained, when not from each ray's elevation (1.3)."
+        },
+        "mpr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MprScore"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Multi-Parameter Radar score of its blip, NEXRAD and TDWR only (1.4)."
         }
       },
       "required": [
