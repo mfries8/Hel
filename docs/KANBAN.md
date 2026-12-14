@@ -12,6 +12,9 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-016` Every `hel.seismo` field described, and the fits' slope and
+  intercept (released in v2.2.1; Kvasir K-029 shows them).
+  Archive: [H-016](specs/done/H-016-seismo-field-descriptions.md)
 - `H-015` The Multi-Parameter Radar score: `hel.mpr` (frozen reference from
   the recovered falls, NEXRAD and TDWR) and `hel.radar` 1.4's optional
   `sweep.mpr` (released in v2.2.0; Gjallerhorn G-028 writes it, Kvasir

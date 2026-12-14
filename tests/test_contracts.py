@@ -535,3 +535,24 @@ def test_results_full_example_validates() -> None:
     assert document.forensics is not None and document.forensics.confidence is not None
     statuses = {blip.status for blip in document.blips}
     assert statuses == {"solved", "before_terminus"}
+
+
+def test_every_seismo_field_is_described() -> None:
+    # H-016: each field says what it is and its units (CONTRIBUTING rule 3),
+    # so the schema, the types and every reader can show it.
+    from hel import seismo
+    from hel._base import HelModel
+
+    models = [
+        value
+        for value in vars(seismo).values()
+        if isinstance(value, type) and issubclass(value, HelModel) and value is not HelModel
+    ]
+    assert len(models) > 20
+    missing = [
+        f"{model.__name__}.{name}"
+        for model in models
+        for name, info in model.model_fields.items()
+        if not info.description
+    ]
+    assert missing == []

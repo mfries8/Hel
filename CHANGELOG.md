@@ -3,6 +3,25 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 2.2.1 (2026-12-13)
+
+Contracts: unchanged (`hel.event` 1.2, `hel.radar` 1.4, `hel.seismo` 1.1,
+`hel.results` 2.0). Descriptions only: no field's type, bound or default
+changes.
+
+### Changed
+
+- Every `hel.seismo` field has a description, with its units (H-016),
+  taken from Loki's `docs/seismo-contract.md`; the free-form blocks
+  (`residual_summary`, `diagnostics`, `comparison_to_prior`,
+  `velocity.params`) list the keys Loki writes. The schema and the
+  TypeScript types carry them; Kvasir's parameter table shows them.
+- `hel.results`: the power-law and Rayleigh and Mie fits say what their
+  slope and intercept are (log10 N at m = 1 g), and which blips each fit
+  holds (H-016).
+- A comment in `hel.radar` names Gjallerhorn G-028, the SPEC that writes
+  the MPR (was G-027).
+
 ## 2.2.0 (2026-12-09)
 
 Contracts: `hel.radar` 1.4 (`hel.event` 1.2, `hel.seismo` 1.1,

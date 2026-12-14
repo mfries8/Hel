@@ -8,20 +8,24 @@
       "description": "A fixed-altitude waypoint (20/30/40/50 km) along the solved trajectory.",
       "properties": {
         "altitude_km": {
+          "description": "The marker's altitude (20 to 50), km.",
           "minimum": 0.0,
           "type": "number"
         },
         "lat": {
+          "description": "Latitude, decimal degrees, WGS84.",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
         "lon": {
+          "description": "Longitude, decimal degrees, WGS84, in [-180, 180].",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
         },
         "alt_m": {
+          "description": "Altitude above mean sea level, metres.",
           "type": "number"
         },
         "time_utc": {
@@ -34,7 +38,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Time, UTC."
         },
         "velocity_mps": {
           "anyOf": [
@@ -45,10 +50,12 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Speed, m/s."
         },
         "extrapolated": {
           "default": false,
+          "description": "Whether the point lies past the data-constrained segment.",
           "type": "boolean"
         }
       },
@@ -66,10 +73,12 @@
       "description": "Metadata for one recording channel.",
       "properties": {
         "channel": {
+          "description": "SEED channel code (e.g. 'HHZ').",
           "type": "string"
         },
         "location": {
           "default": "",
+          "description": "SEED location code.",
           "type": "string"
         },
         "sample_rate_hz": {
@@ -81,7 +90,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Sample rate, Hz."
         },
         "orientation_azimuth_deg": {
           "anyOf": [
@@ -92,7 +102,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Sensor axis azimuth, degrees clockwise from north."
         },
         "orientation_dip_deg": {
           "anyOf": [
@@ -103,7 +114,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Sensor axis dip, degrees below horizontal."
         },
         "gain": {
           "anyOf": [
@@ -114,7 +126,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Overall sensitivity (gain)."
         },
         "epoch_start": {
           "anyOf": [
@@ -125,7 +138,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Start of the metadata epoch."
         },
         "epoch_end": {
           "anyOf": [
@@ -136,7 +150,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "End of the metadata epoch."
         }
       },
       "required": [
@@ -150,20 +165,24 @@
       "description": "Where a fragment of one mass slows to the dark-flight target speed.\n\nLoki reports these per mass as alternative starting points for Fenrir's\ncoarse scan when the true fragment mass is unknown.",
       "properties": {
         "mass_kg": {
+          "description": "The assumed fragment mass, kg.",
           "exclusiveMinimum": 0.0,
           "type": "number"
         },
         "lat": {
+          "description": "Latitude, decimal degrees, WGS84.",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
         "lon": {
+          "description": "Longitude, decimal degrees, WGS84, in [-180, 180].",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
         },
         "alt_m": {
+          "description": "Altitude above mean sea level, metres.",
           "type": "number"
         },
         "time_utc": {
@@ -176,7 +195,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Time, UTC."
         },
         "velocity_mps": {
           "anyOf": [
@@ -187,10 +207,12 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Speed there, m/s."
         },
         "extrapolated": {
           "default": true,
+          "description": "Whether the point comes from the ballistic model, past the data-constrained segment (always, for these).",
           "type": "boolean"
         }
       },
@@ -208,16 +230,19 @@
       "description": "The automatic detector's verdict on a pick.",
       "properties": {
         "confidence": {
+          "description": "The detector's confidence in the arrival, 0 to 1.",
           "maximum": 1.0,
           "minimum": 0.0,
           "type": "number"
         },
         "method": {
           "default": "",
+          "description": "The detection method.",
           "type": "string"
         },
         "features": {
           "additionalProperties": true,
+          "description": "The features the detector computed.",
           "type": "object"
         }
       },
@@ -232,14 +257,17 @@
       "description": "A horizontal 1-sigma error ellipse.",
       "properties": {
         "semi_major_m": {
+          "description": "Semi-major axis, metres.",
           "minimum": 0.0,
           "type": "number"
         },
         "semi_minor_m": {
+          "description": "Semi-minor axis, metres.",
           "minimum": 0.0,
           "type": "number"
         },
         "azimuth_deg": {
+          "description": "Semi-major axis direction, degrees clockwise from north.",
           "maximum": 360.0,
           "minimum": 0.0,
           "type": "number"
@@ -258,29 +286,36 @@
       "description": "One located fragmentation burst.",
       "properties": {
         "id": {
+          "description": "The burst's id.",
           "type": "string"
         },
         "lat": {
+          "description": "Latitude, decimal degrees, WGS84.",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
         "lon": {
+          "description": "Longitude, decimal degrees, WGS84, in [-180, 180].",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
         },
         "alt_m": {
+          "description": "Altitude above mean sea level, metres.",
           "type": "number"
         },
         "time_utc": {
+          "description": "Time of the burst, UTC.",
           "format": "date-time",
           "type": "string"
         },
         "uncertainty": {
-          "$ref": "#/$defs/FragmentationUncertainty"
+          "$ref": "#/$defs/FragmentationUncertainty",
+          "description": "The burst's uncertainty."
         },
         "supporting_picks": {
+          "description": "The picks that locate the burst.",
           "items": {
             "type": "string"
           },
@@ -288,10 +323,12 @@
         },
         "n_stations": {
           "default": 0,
+          "description": "Stations behind the supporting picks.",
           "type": "integer"
         },
         "confidence": {
           "default": 0.0,
+          "description": "Confidence in the burst, 0 to 1.",
           "maximum": 1.0,
           "minimum": 0.0,
           "type": "number"
@@ -306,10 +343,12 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Rough energy relative to the other bursts."
         },
         "is_terminal": {
           "default": false,
+          "description": "Whether this is the latest burst solved: the candidate for the fireball's terminal disruption (the true one may not have been located).",
           "type": "boolean"
         }
       },
@@ -336,7 +375,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Horizontal 1-sigma, metres."
         },
         "vertical_sigma_m": {
           "anyOf": [
@@ -347,7 +387,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Vertical 1-sigma, metres."
         },
         "time_sigma_s": {
           "anyOf": [
@@ -358,7 +399,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Time 1-sigma, s."
         },
         "ellipse": {
           "anyOf": [
@@ -369,7 +411,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The horizontal 1-sigma error ellipse."
         }
       },
       "title": "FragmentationUncertainty",
@@ -380,11 +423,13 @@
       "description": "One point of the trajectory's ground track.",
       "properties": {
         "lat": {
+          "description": "Latitude, decimal degrees, WGS84.",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
         "lon": {
+          "description": "Longitude, decimal degrees, WGS84, in [-180, 180].",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
@@ -399,7 +444,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Time, UTC."
         },
         "alt_m_above": {
           "anyOf": [
@@ -410,7 +456,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Altitude of the trajectory above this point, metres."
         },
         "segment": {
           "anyOf": [
@@ -425,7 +472,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "constrained (the straight-line fit to the data) or extrapolated (a simple ballistic integration beyond it)."
         },
         "horizontal_sigma_m": {
           "anyOf": [
@@ -437,7 +485,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Horizontal 1-sigma, metres (constrained segment only)."
         }
       },
       "required": [
@@ -460,9 +509,11 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Instrument model."
         },
         "channels": {
+          "description": "Channels recorded.",
           "items": {
             "type": "string"
           },
@@ -470,6 +521,7 @@
         },
         "response_status": {
           "default": "none",
+          "description": "Instrument response: removed (data in physical units), nominal (a nominal gain applied) or none.",
           "enum": [
             "removed",
             "nominal",
@@ -479,6 +531,7 @@
         },
         "metadata_quality": {
           "default": "missing",
+          "description": "Quality of the station metadata: ok, suspect or missing.",
           "enum": [
             "ok",
             "suspect",
@@ -495,15 +548,19 @@
       "description": "One file of the ``Loki_output/`` bundle, with its integrity hash.",
       "properties": {
         "relative_path": {
+          "description": "The file's path inside Loki_output/.",
           "type": "string"
         },
         "role": {
+          "description": "What the file is (waveform, response, cache, sidecar, ...).",
           "type": "string"
         },
         "sha256": {
+          "description": "SHA-256 hash of the file, hex.",
           "type": "string"
         },
         "bytes": {
+          "description": "The file's size, bytes.",
           "minimum": 0,
           "type": "integer"
         },
@@ -516,7 +573,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The file's media type."
         }
       },
       "required": [
@@ -533,20 +591,24 @@
       "description": "One sample along the solved trajectory.",
       "properties": {
         "t_utc": {
+          "description": "Time, UTC.",
           "format": "date-time",
           "type": "string"
         },
         "lat": {
+          "description": "Latitude, decimal degrees, WGS84.",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
         "lon": {
+          "description": "Longitude, decimal degrees, WGS84, in [-180, 180].",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
         },
         "alt_m": {
+          "description": "Altitude above mean sea level, metres.",
           "type": "number"
         },
         "velocity_mps": {
@@ -558,7 +620,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Speed, m/s."
         },
         "mach": {
           "anyOf": [
@@ -569,7 +632,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Mach number."
         }
       },
       "required": [
@@ -586,12 +650,15 @@
       "description": "One approved arrival used in the solve.",
       "properties": {
         "pick_id": {
+          "description": "Pick id; a fragmentation pulse's is the trace's id with ':frag', ':frag2', ... added.",
           "type": "string"
         },
         "station_id": {
+          "description": "The station's id, NET.STA.",
           "type": "string"
         },
         "channels": {
+          "description": "Channels picked.",
           "items": {
             "type": "string"
           },
@@ -599,6 +666,7 @@
         },
         "phase": {
           "default": "unknown",
+          "description": "Arrival kind: ballistic, fragmentation, airwave-direct, air-coupled-rayleigh or unknown.",
           "enum": [
             "ballistic",
             "fragmentation",
@@ -610,6 +678,7 @@
         },
         "path_type": {
           "default": "unknown",
+          "description": "Acoustic path: direct, tropospheric, stratospheric, thermospheric or unknown.",
           "enum": [
             "direct",
             "tropospheric",
@@ -620,10 +689,12 @@
           "type": "string"
         },
         "time_utc": {
+          "description": "Arrival time, UTC.",
           "format": "date-time",
           "type": "string"
         },
         "time_uncertainty_s": {
+          "description": "Arrival time's 1-sigma, s.",
           "minimum": 0.0,
           "type": "number"
         },
@@ -638,7 +709,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Direction the arrival came from, degrees clockwise from north."
         },
         "back_azimuth_uncertainty_deg": {
           "anyOf": [
@@ -650,7 +722,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Back-azimuth's 1-sigma, degrees."
         },
         "back_azimuth_ambiguous": {
           "anyOf": [
@@ -661,7 +734,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Whether the back-azimuth's 180\u00b0 sense could not be resolved; the solve then uses only the arrival time."
         },
         "incidence_deg": {
           "anyOf": [
@@ -674,7 +748,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Incidence angle, degrees from vertical."
         },
         "incidence_uncertainty_deg": {
           "anyOf": [
@@ -686,7 +761,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Incidence angle's 1-sigma, degrees."
         },
         "rectilinearity": {
           "anyOf": [
@@ -699,7 +775,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "How linear the particle motion is, 0 to 1 (1: linear)."
         },
         "amplitude": {
           "anyOf": [
@@ -710,7 +787,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Peak amplitude, in amplitude_unit."
         },
         "amplitude_unit": {
           "anyOf": [
@@ -721,7 +799,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The amplitude's unit."
         },
         "dominant_freq_hz": {
           "anyOf": [
@@ -733,7 +812,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Dominant frequency, Hz."
         },
         "snr_db": {
           "anyOf": [
@@ -744,13 +824,16 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Signal-to-noise ratio, dB."
         },
         "detector": {
-          "$ref": "#/$defs/Detector"
+          "$ref": "#/$defs/Detector",
+          "description": "The automatic detector's verdict."
         },
         "review": {
-          "$ref": "#/$defs/Review"
+          "$ref": "#/$defs/Review",
+          "description": "The analyst's review."
         },
         "predicted": {
           "anyOf": [
@@ -761,7 +844,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "What the solved trajectory predicts for this pick."
         },
         "associated_source": {
           "anyOf": [
@@ -772,7 +856,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "What the pick supports: 'trajectory', or a fragmentation's id."
         }
       },
       "required": [
@@ -787,7 +872,7 @@
     },
     "PickPrediction": {
       "additionalProperties": true,
-      "description": "What the solved trajectory predicts for one pick.",
+      "description": "What the solved trajectory predicts for one pick.\n\nSet as a placeholder when the review is applied (``source_point`` a copy\nof event.json's terminus) and replaced by the station's own prediction\nonce a solve succeeds.",
       "properties": {
         "time_utc": {
           "anyOf": [
@@ -799,7 +884,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Predicted arrival, UTC."
         },
         "residual_s": {
           "anyOf": [
@@ -810,7 +896,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Observed minus predicted arrival time, s."
         },
         "celerity_mps": {
           "anyOf": [
@@ -821,7 +908,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Celerity of the predicted path: ground distance over travel time, m/s."
         },
         "source_point": {
           "anyOf": [
@@ -832,7 +920,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Where on the solved trajectory the arrival was released (the point that explains the station's arrival in the least travel time)."
         },
         "turning_height_m": {
           "anyOf": [
@@ -843,7 +932,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Highest altitude the acoustic ray reaches, metres."
         },
         "ground_distance_m": {
           "anyOf": [
@@ -855,7 +945,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Horizontal distance from the station to the release point, metres."
         },
         "slant_distance_m": {
           "anyOf": [
@@ -867,7 +958,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Straight-line (3-D) distance from the station to the release point, metres; set only when the release altitude is ray-traced."
         },
         "path_type": {
           "anyOf": [
@@ -878,7 +970,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The ray tracer's path type; 'none' when the ray table had no entry, so the release altitude is rough and only the ground distance is reliable."
         }
       },
       "title": "PickPrediction",
@@ -889,11 +982,13 @@
       "description": "A point in space and (optionally) time.",
       "properties": {
         "lat": {
+          "description": "Latitude, decimal degrees, WGS84.",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
         "lon": {
+          "description": "Longitude, decimal degrees, WGS84, in [-180, 180].",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
@@ -912,7 +1007,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Time, UTC."
         }
       },
       "required": [
@@ -937,7 +1033,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The seismic data centres asked (name, URL, server version), the query (centre, radius, channels, time window) and each centre's station count."
         },
         "atmosphere": {
           "anyOf": [
@@ -949,7 +1046,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The atmosphere used: the embedded profile on the 0-150 km grid (altitude, temperature, pressure, density, winds, sound speed), and the ERA5, NRLMSIS and wind models it was built from."
         },
         "ray_tracer": {
           "anyOf": [
@@ -961,10 +1059,12 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The acoustic ray tracer, its configuration and ray table, and each used station's chosen ray (path type, travel time, range, celerity, turning height, back-azimuth)."
         },
         "run_config": {
           "additionalProperties": true,
+          "description": "The run's settings.",
           "type": "object"
         }
       },
@@ -977,6 +1077,7 @@
       "properties": {
         "status": {
           "default": "pending",
+          "description": "Review decision: approved, rejected, auto or pending.",
           "enum": [
             "approved",
             "rejected",
@@ -994,7 +1095,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Who reviewed the pick."
         },
         "reviewed_utc": {
           "anyOf": [
@@ -1006,7 +1108,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "When, UTC."
         },
         "notes": {
           "anyOf": [
@@ -1017,7 +1120,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The reviewer's notes."
         }
       },
       "title": "Review",
@@ -1036,7 +1140,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The command line Loki ran."
         },
         "rng_seed": {
           "anyOf": [
@@ -1047,16 +1152,19 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Random-number seed of the run (the Monte Carlo resample)."
         },
         "stage_timestamps": {
           "additionalProperties": {
             "type": "string"
           },
+          "description": "When each stage ran, by stage name (UTC).",
           "type": "object"
         },
         "config": {
           "additionalProperties": true,
+          "description": "Each stage's configuration, by stage name.",
           "type": "object"
         }
       },
@@ -1068,15 +1176,18 @@
       "description": "Loki's form of the luminous-flight end (the inversion prior).",
       "properties": {
         "time_utc": {
+          "description": "Time of the luminous-flight end, UTC.",
           "format": "date-time",
           "type": "string"
         },
         "lat": {
+          "description": "Latitude, decimal degrees, WGS84.",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
         "lon": {
+          "description": "Longitude, decimal degrees, WGS84, in [-180, 180].",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
@@ -1121,30 +1232,37 @@
       "description": "One discovered seismic or infrasound station.",
       "properties": {
         "id": {
+          "description": "Station id, NET.STA.",
           "type": "string"
         },
         "network": {
+          "description": "Network code.",
           "type": "string"
         },
         "station": {
+          "description": "Station code.",
           "type": "string"
         },
         "location": {
           "default": "",
+          "description": "SEED location code.",
           "type": "string"
         },
         "lat": {
+          "description": "Latitude, decimal degrees, WGS84.",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
         "lon": {
+          "description": "Longitude, decimal degrees, WGS84, in [-180, 180].",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
         },
         "elevation_m": {
           "default": 0.0,
+          "description": "Elevation above mean sea level, metres.",
           "type": "number"
         },
         "site_name": {
@@ -1156,12 +1274,15 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The station's site name."
         },
         "instrument": {
-          "$ref": "#/$defs/Instrument"
+          "$ref": "#/$defs/Instrument",
+          "description": "The station's instrument."
         },
         "channels_detail": {
+          "description": "Each channel's metadata.",
           "items": {
             "$ref": "#/$defs/ChannelDetail"
           },
@@ -1169,6 +1290,7 @@
         },
         "role": {
           "default": "not_evaluated",
+          "description": "The station's part in the solve: used, rejected, no_data or not_evaluated.",
           "enum": [
             "used",
             "rejected",
@@ -1186,7 +1308,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Distance from event.json's luminous-flight end, km."
         },
         "azimuth_deg": {
           "anyOf": [
@@ -1197,7 +1320,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Direction from event.json's luminous-flight end to the station, degrees clockwise from north."
         },
         "distance_to_trajectory_km": {
           "anyOf": [
@@ -1208,7 +1332,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Distance to the solved trajectory, km."
         },
         "distance_to_ground_track_km": {
           "anyOf": [
@@ -1219,7 +1344,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Distance to the solved trajectory's ground track, km."
         },
         "waveform_files": {
           "additionalProperties": {
@@ -1232,6 +1358,7 @@
               }
             ]
           },
+          "description": "Each channel's raw waveform file.",
           "type": "object"
         },
         "stationxml_file": {
@@ -1244,7 +1371,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The station's StationXML response file (path, sha256)."
         },
         "noise": {
           "anyOf": [
@@ -1256,10 +1384,12 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Pre-event noise: its RMS and frequency band."
         },
         "usable": {
           "default": true,
+          "description": "Whether the station's data can be used.",
           "type": "boolean"
         },
         "exclusion_reason": {
@@ -1271,7 +1401,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Why the station was left out, when it was."
         },
         "aspect": {
           "anyOf": [
@@ -1282,7 +1413,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Where the station sits relative to the fireball, set before the solve from event.json's terminus and azimuth."
         }
       },
       "required": [
@@ -1300,15 +1432,18 @@
       "description": "One point of an optional luminous trajectory, in Loki's form.",
       "properties": {
         "time_utc": {
+          "description": "Time, UTC.",
           "format": "date-time",
           "type": "string"
         },
         "lat": {
+          "description": "Latitude, decimal degrees, WGS84.",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
         },
         "lon": {
+          "description": "Longitude, decimal degrees, WGS84, in [-180, 180].",
           "maximum": 180.0,
           "minimum": -180.0,
           "type": "number"
@@ -1354,7 +1489,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Python version Loki ran under."
         },
         "platform": {
           "anyOf": [
@@ -1365,12 +1501,14 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Operating system and machine."
         },
         "packages": {
           "additionalProperties": {
             "type": "string"
           },
+          "description": "Version of each package that affects the result (numpy, obspy, ...).",
           "type": "object"
         }
       },
@@ -1383,22 +1521,27 @@
       "properties": {
         "converged": {
           "default": false,
+          "description": "Whether the solve converged.",
           "type": "boolean"
         },
         "method": {
           "default": "",
+          "description": "The solver.",
           "type": "string"
         },
         "trajectory": {
-          "$ref": "#/$defs/Trajectory"
+          "$ref": "#/$defs/Trajectory",
+          "description": "The solved trajectory."
         },
         "fragmentations": {
+          "description": "The located fragmentation bursts.",
           "items": {
             "$ref": "#/$defs/Fragmentation"
           },
           "type": "array"
         },
         "ground_track": {
+          "description": "The trajectory's ground track.",
           "items": {
             "$ref": "#/$defs/GroundTrackPoint"
           },
@@ -1406,10 +1549,12 @@
         },
         "residual_summary": {
           "additionalProperties": true,
+          "description": "The fit's residuals: rms_s (arrival times, s), baz_rms_deg (back-azimuths, degrees), n_picks_used, n_picks_rejected, n_stations_used, azimuthal_gap_deg (largest gap in station azimuths, degrees), condition_number (of the Jacobian; infinite when a direction is undetermined) and linearized_sigma (1-sigma of azimuth_deg, declination_deg, cross_m and alt_m; null when unconstrained).",
           "type": "object"
         },
         "diagnostics": {
           "additionalProperties": true,
+          "description": "The solver's diagnostics: rejected_station_ids, dt0_sigma_s (1-sigma of the timing offset, s), cost (sum of squared weighted residuals) and decel_model.",
           "type": "object"
         },
         "comparison_to_prior": {
@@ -1422,7 +1567,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "How far Loki moved event.json's luminous-flight end: position_offset_m (metres), radiant_offset_deg (degrees), speed_delta_mps (solved minus prior, m/s), dt0_s (the reference time's offset from the prior's, s) and agreement (good: under 3 km and 3\u00b0; fair: under 10 km and 8\u00b0; else poor)."
         },
         "strewn_field_handoff": {
           "anyOf": [
@@ -1433,7 +1579,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The lowest constrained trajectory point, where a dark-flight model takes over."
         }
       },
       "required": [
@@ -1447,7 +1594,8 @@
       "description": "The ``event.json`` prior Loki started from.",
       "properties": {
         "luminous_end": {
-          "$ref": "#/$defs/SeismoLuminousEnd"
+          "$ref": "#/$defs/SeismoLuminousEnd",
+          "description": "The luminous-flight end from event.json: the solve's prior."
         },
         "luminous_start": {
           "anyOf": [
@@ -1458,7 +1606,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The luminous-flight start from event.json, when recorded."
         },
         "luminous_trajectory": {
           "anyOf": [
@@ -1472,9 +1621,11 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The luminous trajectory from event.json, when recorded."
         },
         "priors_used": {
+          "description": "The prior's fields held fixed in the solve (the others were left free).",
           "items": {
             "type": "string"
           },
@@ -1484,10 +1635,12 @@
           "additionalProperties": {
             "type": "number"
           },
+          "description": "Each prior field's 1-sigma, in that field's units.",
           "type": "object"
         },
         "raw": {
           "additionalProperties": true,
+          "description": "event.json, verbatim.",
           "type": "object"
         },
         "raw_sha256": {
@@ -1499,7 +1652,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "SHA-256 hash of event.json, hex."
         }
       },
       "required": [
@@ -1513,6 +1667,7 @@
       "description": "Where a station sits relative to the fireball before the solve.\n\n``front`` is ahead of the fireball, ``broadside`` beside it, ``back``\nbehind it; ``borderline`` when the label changes within the assumed\nazimuth tolerance.",
       "properties": {
         "regime": {
+          "description": "Where the station sits relative to the fireball: front (ahead), broadside (beside) or back (behind); what its waveform should look like.",
           "enum": [
             "front",
             "broadside",
@@ -1521,12 +1676,14 @@
           "type": "string"
         },
         "aspect_deg": {
+          "description": "Angle between the direction of motion and the direction from the terminus to the station, degrees.",
           "maximum": 180.0,
           "minimum": 0.0,
           "type": "number"
         },
         "borderline": {
           "default": false,
+          "description": "Whether the regime changes within \u00b130\u00b0 of event.json's azimuth.",
           "type": "boolean"
         }
       },
@@ -1543,17 +1700,21 @@
       "properties": {
         "model": {
           "default": "constrained-line-with-deceleration",
+          "description": "The trajectory model.",
           "type": "string"
         },
         "reference_point": {
-          "$ref": "#/$defs/PointTime"
+          "$ref": "#/$defs/PointTime",
+          "description": "The trajectory's reference point."
         },
         "travel_azimuth_deg": {
+          "description": "Direction of travel, degrees clockwise from north.",
           "maximum": 360.0,
           "minimum": 0.0,
           "type": "number"
         },
         "travel_elevation_deg": {
+          "description": "Angle of travel above horizontal, degrees (negative when descending).",
           "maximum": 90.0,
           "minimum": -90.0,
           "type": "number"
@@ -1569,12 +1730,15 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Angle of travel below horizontal, degrees (0 horizontal, 90 vertical); the negative of the elevation."
         },
         "velocity": {
-          "$ref": "#/$defs/Velocity"
+          "$ref": "#/$defs/Velocity",
+          "description": "Speed and deceleration."
         },
         "constrained_altitude_range_m": {
+          "description": "Altitudes the data resolve, low and high, metres above mean sea level; the rest is extrapolated.",
           "maxItems": 2,
           "minItems": 2,
           "prefixItems": [
@@ -1591,16 +1755,19 @@
           "additionalProperties": {
             "$ref": "#/$defs/PointTime"
           },
+          "description": "The trajectory's ends (upper and lower).",
           "type": "object"
         },
         "path_samples": {
+          "description": "Samples along the trajectory.",
           "items": {
             "$ref": "#/$defs/PathSample"
           },
           "type": "array"
         },
         "uncertainty": {
-          "$ref": "#/$defs/TrajectoryUncertainty"
+          "$ref": "#/$defs/TrajectoryUncertainty",
+          "description": "The trajectory's uncertainty."
         },
         "dark_flight_speed_mps": {
           "anyOf": [
@@ -1612,7 +1779,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The target speed of the Dark Flight Terminus, m/s (3000 by default)."
         },
         "dark_flight_speed_point": {
           "anyOf": [
@@ -1623,7 +1791,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Dark Flight Terminus: where the object slows to the target speed; absent when even the ballistic model never reaches it."
         },
         "dark_flight_speed_point_extrapolated": {
           "anyOf": [
@@ -1634,15 +1803,18 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Whether the Dark Flight Terminus comes from the ballistic model (past the data-constrained segment) rather than the fitted deceleration."
         },
         "altitude_markers": {
+          "description": "Points at 20, 30, 40 and 50 km altitude.",
           "items": {
             "$ref": "#/$defs/AltitudeMarker"
           },
           "type": "array"
         },
         "dark_flight_termini": {
+          "description": "The Dark Flight Terminus for each assumed fragment mass; only when the main one came from the ballistic model.",
           "items": {
             "$ref": "#/$defs/DarkFlightTerminus"
           },
@@ -1650,10 +1822,12 @@
         },
         "azimuth_at_bound": {
           "default": false,
+          "description": "Whether the fitted azimuth is pinned at its search bound (\u00b14 sigma from the prior): the data disagree with the prior.",
           "type": "boolean"
         },
         "declination_at_bound": {
           "default": false,
+          "description": "Whether the fitted declination is pinned at its search bound (\u00b14 sigma from the prior): the data disagree with the prior.",
           "type": "boolean"
         }
       },
@@ -1673,6 +1847,7 @@
       "properties": {
         "method": {
           "default": "monte-carlo",
+          "description": "How the uncertainty was found.",
           "type": "string"
         },
         "n_samples": {
@@ -1684,15 +1859,18 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Monte Carlo samples."
         },
         "param_names": {
+          "description": "The solved parameters, in covariance order.",
           "items": {
             "type": "string"
           },
           "type": "array"
         },
         "param_covariance": {
+          "description": "The parameters' covariance, in their units.",
           "items": {
             "items": {
               "type": "number"
@@ -1702,6 +1880,7 @@
           "type": "array"
         },
         "ground_track_sigma_m": {
+          "description": "Horizontal 1-sigma along the constrained ground track, metres.",
           "items": {
             "type": "number"
           },
@@ -1716,7 +1895,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Travel azimuth's 1-sigma, degrees (azimuth only)."
         },
         "declination_sigma_deg": {
           "anyOf": [
@@ -1727,7 +1907,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Declination's 1-sigma, degrees."
         },
         "velocity_sigma_mps": {
           "anyOf": [
@@ -1738,9 +1919,11 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Speed's 1-sigma, m/s."
         },
         "ensemble": {
+          "description": "The Monte Carlo samples (when not in a sidecar).",
           "items": {
             "additionalProperties": true,
             "type": "object"
@@ -1756,7 +1939,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The sidecar file holding the Monte Carlo samples."
         }
       },
       "title": "TrajectoryUncertainty",
@@ -1767,15 +1951,18 @@
       "description": "Speed at the reference point and the deceleration model.",
       "properties": {
         "at_reference_mps": {
+          "description": "Speed at the reference point, m/s.",
           "exclusiveMinimum": 0.0,
           "type": "number"
         },
         "deceleration_model": {
           "default": "none",
+          "description": "Deceleration model: none, linear or quadratic-drag.",
           "type": "string"
         },
         "params": {
           "additionalProperties": true,
+          "description": "The model's parameters: decel, the constant deceleration (m/s\u00b2, linear) or the drag coefficient (1/m, quadratic-drag).",
           "type": "object"
         }
       },
@@ -1790,6 +1977,7 @@
       "description": "A raw waveform file in the bundle.",
       "properties": {
         "path": {
+          "description": "The file's path inside Loki_output/.",
           "type": "string"
         },
         "sha256": {
@@ -1801,7 +1989,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "SHA-256 hash of the file, hex."
         },
         "bytes": {
           "anyOf": [
@@ -1812,10 +2001,12 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The file's size, bytes."
         },
         "format": {
           "default": "MSEED",
+          "description": "File format (MiniSEED).",
           "type": "string"
         },
         "actual_start": {
@@ -1827,7 +2018,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Start of the data, UTC."
         },
         "actual_end": {
           "anyOf": [
@@ -1838,7 +2030,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "End of the data, UTC."
         },
         "npts": {
           "anyOf": [
@@ -1849,7 +2042,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Number of samples."
         },
         "sample_rate_hz": {
           "anyOf": [
@@ -1860,10 +2054,12 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Sample rate, Hz."
         },
         "gap_count": {
           "default": 0,
+          "description": "Gaps in the data.",
           "type": "integer"
         },
         "requested_window": {
@@ -1885,7 +2081,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The time window requested, start and end, UTC."
         }
       },
       "required": [
@@ -1899,9 +2096,11 @@
       "description": "One animation frame of wavefront rings.",
       "properties": {
         "t_offset_s": {
+          "description": "Time after the reference time, s.",
           "type": "number"
         },
         "polygons": {
+          "description": "Each point source's first-arriving wavefront ring, as (lon, lat) vertices, degrees.",
           "items": {
             "items": {
               "maxItems": 2,
@@ -1932,10 +2131,12 @@
       "description": "Optional wavefront animation keyframes.",
       "properties": {
         "reference_time_utc": {
+          "description": "The frames' reference time, UTC.",
           "format": "date-time",
           "type": "string"
         },
         "frames": {
+          "description": "The frames (when not in a sidecar).",
           "items": {
             "$ref": "#/$defs/WavefrontFrame"
           },
@@ -1950,7 +2151,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "The sidecar file holding the frames."
         }
       },
       "required": [
@@ -1985,6 +2187,7 @@
       "description": "Deprecated: Loki's own version string ('1.1.0')."
     },
     "event_id": {
+      "description": "The event's id.",
       "type": "string"
     },
     "generated_utc": {
@@ -1997,7 +2200,8 @@
           "type": "null"
         }
       ],
-      "default": null
+      "default": null,
+      "description": "When Loki wrote the file, UTC."
     },
     "loki_version": {
       "anyOf": [
@@ -2008,33 +2212,41 @@
           "type": "null"
         }
       ],
-      "default": null
+      "default": null,
+      "description": "The Loki version that wrote it."
     },
     "software": {
-      "$ref": "#/$defs/SoftwareInfo"
+      "$ref": "#/$defs/SoftwareInfo",
+      "description": "Software versions, for reproducibility."
     },
     "run": {
-      "$ref": "#/$defs/RunInfo"
+      "$ref": "#/$defs/RunInfo",
+      "description": "How to reproduce the run."
     },
     "bundle_manifest": {
+      "description": "Every other file of the Loki_output/ bundle.",
       "items": {
         "$ref": "#/$defs/ManifestEntry"
       },
       "type": "array"
     },
     "source_event": {
-      "$ref": "#/$defs/SourceEvent"
+      "$ref": "#/$defs/SourceEvent",
+      "description": "The event.json prior Loki started from."
     },
     "provenance": {
-      "$ref": "#/$defs/Provenance"
+      "$ref": "#/$defs/Provenance",
+      "description": "What Loki looked up."
     },
     "stations": {
+      "description": "Every station discovered, used or not.",
       "items": {
         "$ref": "#/$defs/SeismoStation"
       },
       "type": "array"
     },
     "candidates": {
+      "description": "Every detection candidate before review, with its features and the review decision.",
       "items": {
         "additionalProperties": true,
         "type": "object"
@@ -2042,6 +2254,7 @@
       "type": "array"
     },
     "picks": {
+      "description": "The approved arrivals used in the solve.",
       "items": {
         "$ref": "#/$defs/Pick"
       },
@@ -2056,7 +2269,8 @@
           "type": "null"
         }
       ],
-      "default": null
+      "default": null,
+      "description": "The inversion result; absent until the solve has run."
     },
     "wavefronts": {
       "anyOf": [
@@ -2067,10 +2281,12 @@
           "type": "null"
         }
       ],
-      "default": null
+      "default": null,
+      "description": "Wavefront animation keyframes, when asked for."
     },
     "geojson": {
       "additionalProperties": true,
+      "description": "A GeoJSON FeatureCollection map view, regenerated from the other fields.",
       "type": "object"
     }
   },

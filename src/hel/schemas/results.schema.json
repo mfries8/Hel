@@ -1091,7 +1091,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Fragment count on mass, over every valid blip."
         },
         "rayleigh_fit": {
           "anyOf": [
@@ -1102,7 +1103,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Fragment count on mass, over the blips below the transition mass (Rayleigh scattering)."
         },
         "mie_fit": {
           "anyOf": [
@@ -1113,7 +1115,8 @@
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "description": "Fragment count on mass, over the blips at and above the transition mass (Mie scattering)."
         },
         "transition_mass_kg": {
           "description": "Rayleigh/Mie transition mass rho * lambda^3 / (6 pi^2) at S band, kg.",
@@ -1451,14 +1454,14 @@
     },
     "PowerLawFit": {
       "additionalProperties": true,
-      "description": "Least-squares fit of log10 fragment count on log10 mass in grams.",
+      "description": "Least-squares fit of log10 fragment count on log10 mass in grams.\n\nEach valid blip is one point: its fragment count N and fragment mass m.",
       "properties": {
         "slope_b": {
           "description": "Slope b of N = k * m^b (m in grams).",
           "type": "number"
         },
         "log10_intercept": {
-          "description": "log10 k (m in grams).",
+          "description": "log10 k: the line's log10 N at m = 1 g (its intercept).",
           "type": "number"
         },
         "slope_std_error": {
@@ -1640,14 +1643,14 @@
     },
     "RegimeFit": {
       "additionalProperties": true,
-      "description": "A log10 count on log10 mass (grams) line for one scattering regime.",
+      "description": "A log10 count on log10 mass (grams) line for one scattering regime.\n\nAs ``PowerLawFit``, over the blips of one regime: Rayleigh below the\ntransition mass, Mie at and above it.",
       "properties": {
         "slope": {
-          "description": "Slope (m in grams).",
+          "description": "Slope of log10 N on log10 m: N a blip's fragment count, m its mass in grams.",
           "type": "number"
         },
         "log10_intercept": {
-          "description": "Intercept (m in grams).",
+          "description": "The line's log10 N at m = 1 g (its intercept), m in grams.",
           "type": "number"
         },
         "r2": {

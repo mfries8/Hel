@@ -451,10 +451,15 @@ class BlipResult(HelModel):
 
 
 class PowerLawFit(HelModel):
-    """Least-squares fit of log10 fragment count on log10 mass in grams."""
+    """Least-squares fit of log10 fragment count on log10 mass in grams.
+
+    Each valid blip is one point: its fragment count N and fragment mass m.
+    """
 
     slope_b: float = Field(description="Slope b of N = k * m^b (m in grams).")
-    log10_intercept: float = Field(description="log10 k (m in grams).")
+    log10_intercept: float = Field(
+        description="log10 k: the line's log10 N at m = 1 g (its intercept)."
+    )
     slope_std_error: float = Field(ge=0.0, description="Standard error of the slope.")
     r2: float = Field(description="Coefficient of determination.")
     r2_adjusted: float = Field(description="R^2 adjusted for the fit's degrees of freedom.")
@@ -462,10 +467,18 @@ class PowerLawFit(HelModel):
 
 
 class RegimeFit(HelModel):
-    """A log10 count on log10 mass (grams) line for one scattering regime."""
+    """A log10 count on log10 mass (grams) line for one scattering regime.
 
-    slope: float = Field(description="Slope (m in grams).")
-    log10_intercept: float = Field(description="Intercept (m in grams).")
+    As ``PowerLawFit``, over the blips of one regime: Rayleigh below the
+    transition mass, Mie at and above it.
+    """
+
+    slope: float = Field(
+        description="Slope of log10 N on log10 m: N a blip's fragment count, m its mass in grams."
+    )
+    log10_intercept: float = Field(
+        description="The line's log10 N at m = 1 g (its intercept), m in grams."
+    )
     r2: float = Field(description="Coefficient of determination.")
 
 
@@ -560,9 +573,19 @@ class Forensics(HelModel):
     global_total_mass_kg: float = Field(
         ge=0.0, description="Pre-atmospheric mass times (1 - loss), kg."
     )
-    power_law: PowerLawFit | None = None
-    rayleigh_fit: RegimeFit | None = None
-    mie_fit: RegimeFit | None = None
+    power_law: PowerLawFit | None = Field(
+        default=None, description="Fragment count on mass, over every valid blip."
+    )
+    rayleigh_fit: RegimeFit | None = Field(
+        default=None,
+        description="Fragment count on mass, over the blips below the transition mass "
+        "(Rayleigh scattering).",
+    )
+    mie_fit: RegimeFit | None = Field(
+        default=None,
+        description="Fragment count on mass, over the blips at and above the transition mass "
+        "(Mie scattering).",
+    )
     transition_mass_kg: float = Field(
         gt=0.0,
         description="Rayleigh/Mie transition mass rho * lambda^3 / (6 pi^2) at S band, kg.",

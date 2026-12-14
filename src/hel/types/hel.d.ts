@@ -1330,8 +1330,17 @@ export interface Forensics {
    * Pre-atmospheric mass times (1 - loss), kg.
    */
   global_total_mass_kg: number;
+  /**
+   * Fragment count on mass, over every valid blip.
+   */
   power_law?: PowerLawFit | null;
+  /**
+   * Fragment count on mass, over the blips below the transition mass (Rayleigh scattering).
+   */
   rayleigh_fit?: RegimeFit | null;
+  /**
+   * Fragment count on mass, over the blips at and above the transition mass (Mie scattering).
+   */
   mie_fit?: RegimeFit | null;
   /**
    * Rayleigh/Mie transition mass rho * lambda^3 / (6 pi^2) at S band, kg.
@@ -1368,6 +1377,8 @@ export interface Forensics {
 }
 /**
  * Least-squares fit of log10 fragment count on log10 mass in grams.
+ *
+ * Each valid blip is one point: its fragment count N and fragment mass m.
  */
 export interface PowerLawFit {
   /**
@@ -1375,7 +1386,7 @@ export interface PowerLawFit {
    */
   slope_b: number;
   /**
-   * log10 k (m in grams).
+   * log10 k: the line's log10 N at m = 1 g (its intercept).
    */
   log10_intercept: number;
   /**
@@ -1398,14 +1409,17 @@ export interface PowerLawFit {
 }
 /**
  * A log10 count on log10 mass (grams) line for one scattering regime.
+ *
+ * As ``PowerLawFit``, over the blips of one regime: Rayleigh below the
+ * transition mass, Mie at and above it.
  */
 export interface RegimeFit {
   /**
-   * Slope (m in grams).
+   * Slope of log10 N on log10 m: N a blip's fragment count, m its mass in grams.
    */
   slope: number;
   /**
-   * Intercept (m in grams).
+   * The line's log10 N at m = 1 g (its intercept), m in grams.
    */
   log10_intercept: number;
   /**
@@ -2068,46 +2082,97 @@ export interface SeismoDocument {
    * Deprecated: Loki's own version string ('1.1.0').
    */
   schema_version?: string | null;
+  /**
+   * The event's id.
+   */
   event_id: string;
+  /**
+   * When Loki wrote the file, UTC.
+   */
   generated_utc?: string | null;
+  /**
+   * The Loki version that wrote it.
+   */
   loki_version?: string | null;
   software?: SoftwareInfo;
   run?: RunInfo;
+  /**
+   * Every other file of the Loki_output/ bundle.
+   */
   bundle_manifest?: ManifestEntry[];
   source_event: SourceEvent;
   provenance?: Provenance;
+  /**
+   * Every station discovered, used or not.
+   */
   stations?: SeismoStation[];
+  /**
+   * Every detection candidate before review, with its features and the review decision.
+   */
   candidates?: {
     [k: string]: unknown;
   }[];
+  /**
+   * The approved arrivals used in the solve.
+   */
   picks?: Pick[];
+  /**
+   * The inversion result; absent until the solve has run.
+   */
   solution?: Solution | null;
+  /**
+   * Wavefront animation keyframes, when asked for.
+   */
   wavefronts?: Wavefronts | null;
+  /**
+   * A GeoJSON FeatureCollection map view, regenerated from the other fields.
+   */
   geojson?: {
     [k: string]: unknown;
   };
   [k: string]: unknown;
 }
 /**
- * Software versions that affect the result, for reproducibility.
+ * Software versions, for reproducibility.
  */
 export interface SoftwareInfo {
+  /**
+   * Python version Loki ran under.
+   */
   python?: string | null;
+  /**
+   * Operating system and machine.
+   */
   platform?: string | null;
+  /**
+   * Version of each package that affects the result (numpy, obspy, ...).
+   */
   packages?: {
     [k: string]: string;
   };
   [k: string]: unknown;
 }
 /**
- * What is needed to reproduce the Loki run.
+ * How to reproduce the run.
  */
 export interface RunInfo {
+  /**
+   * The command line Loki ran.
+   */
   invocation?: string | null;
+  /**
+   * Random-number seed of the run (the Monte Carlo resample).
+   */
   rng_seed?: number | null;
+  /**
+   * When each stage ran, by stage name (UTC).
+   */
   stage_timestamps?: {
     [k: string]: string;
   };
+  /**
+   * Each stage's configuration, by stage name.
+   */
   config?: {
     [k: string]: unknown;
   };
@@ -2117,36 +2182,112 @@ export interface RunInfo {
  * One file of the ``Loki_output/`` bundle, with its integrity hash.
  */
 export interface ManifestEntry {
+  /**
+   * The file's path inside Loki_output/.
+   */
   relative_path: string;
+  /**
+   * What the file is (waveform, response, cache, sidecar, ...).
+   */
   role: string;
+  /**
+   * SHA-256 hash of the file, hex.
+   */
   sha256: string;
+  /**
+   * The file's size, bytes.
+   */
   bytes: number;
+  /**
+   * The file's media type.
+   */
   media_type?: string | null;
   [k: string]: unknown;
 }
 /**
- * The ``event.json`` prior Loki started from.
+ * The event.json prior Loki started from.
  */
 export interface SourceEvent {
   luminous_end: SeismoLuminousEnd;
-  luminous_start?: SeismoLuminousEnd | null;
+  /**
+   * The luminous-flight start from event.json, when recorded.
+   */
+  luminous_start?: SeismoLuminousEnd1 | null;
+  /**
+   * The luminous trajectory from event.json, when recorded.
+   */
   luminous_trajectory?: SeismoTrajectoryPoint[] | null;
+  /**
+   * The prior's fields held fixed in the solve (the others were left free).
+   */
   priors_used?: string[];
+  /**
+   * Each prior field's 1-sigma, in that field's units.
+   */
   sigmas?: {
     [k: string]: number;
   };
+  /**
+   * event.json, verbatim.
+   */
   raw?: {
     [k: string]: unknown;
   };
+  /**
+   * SHA-256 hash of event.json, hex.
+   */
   raw_sha256?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * The luminous-flight end from event.json: the solve's prior.
+ */
+export interface SeismoLuminousEnd {
+  /**
+   * Time of the luminous-flight end, UTC.
+   */
+  time_utc: string;
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
+  lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
+  lon: number;
+  /**
+   * Altitude above mean sea level, metres.
+   */
+  altitude_m: number;
+  /**
+   * Speed at the luminous-flight end, m/s.
+   */
+  speed_mps: number;
+  /**
+   * Direction of travel, degrees clockwise from north.
+   */
+  azimuth_deg: number;
+  /**
+   * Degrees below horizontal.
+   */
+  declination_deg: number;
   [k: string]: unknown;
 }
 /**
  * Loki's form of the luminous-flight end (the inversion prior).
  */
-export interface SeismoLuminousEnd {
+export interface SeismoLuminousEnd1 {
+  /**
+   * Time of the luminous-flight end, UTC.
+   */
   time_utc: string;
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
   lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
   lon: number;
   /**
    * Altitude above mean sea level, metres.
@@ -2170,8 +2311,17 @@ export interface SeismoLuminousEnd {
  * One point of an optional luminous trajectory, in Loki's form.
  */
 export interface SeismoTrajectoryPoint {
+  /**
+   * Time, UTC.
+   */
   time_utc: string;
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
   lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
   lon: number;
   /**
    * Altitude above mean sea level, metres.
@@ -2184,18 +2334,30 @@ export interface SeismoTrajectoryPoint {
   [k: string]: unknown;
 }
 /**
- * What Loki looked up: data centres, atmosphere and ray tracing.
+ * What Loki looked up.
  */
 export interface Provenance {
+  /**
+   * The seismic data centres asked (name, URL, server version), the query (centre, radius, channels, time window) and each centre's station count.
+   */
   fdsn?: {
     [k: string]: unknown;
   } | null;
+  /**
+   * The atmosphere used: the embedded profile on the 0-150 km grid (altitude, temperature, pressure, density, winds, sound speed), and the ERA5, NRLMSIS and wind models it was built from.
+   */
   atmosphere?: {
     [k: string]: unknown;
   } | null;
+  /**
+   * The acoustic ray tracer, its configuration and ray table, and each used station's chosen ray (path type, travel time, range, celerity, turning height, back-azimuth).
+   */
   ray_tracer?: {
     [k: string]: unknown;
   } | null;
+  /**
+   * The run's settings.
+   */
   run_config?: {
     [k: string]: unknown;
   };
@@ -2205,42 +2367,114 @@ export interface Provenance {
  * One discovered seismic or infrasound station.
  */
 export interface SeismoStation {
+  /**
+   * Station id, NET.STA.
+   */
   id: string;
+  /**
+   * Network code.
+   */
   network: string;
+  /**
+   * Station code.
+   */
   station: string;
+  /**
+   * SEED location code.
+   */
   location?: string;
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
   lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
   lon: number;
+  /**
+   * Elevation above mean sea level, metres.
+   */
   elevation_m?: number;
+  /**
+   * The station's site name.
+   */
   site_name?: string | null;
   instrument?: Instrument;
+  /**
+   * Each channel's metadata.
+   */
   channels_detail?: ChannelDetail[];
+  /**
+   * The station's part in the solve: used, rejected, no_data or not_evaluated.
+   */
   role?: "used" | "rejected" | "no_data" | "not_evaluated";
+  /**
+   * Distance from event.json's luminous-flight end, km.
+   */
   distance_km?: number | null;
+  /**
+   * Direction from event.json's luminous-flight end to the station, degrees clockwise from north.
+   */
   azimuth_deg?: number | null;
+  /**
+   * Distance to the solved trajectory, km.
+   */
   distance_to_trajectory_km?: number | null;
+  /**
+   * Distance to the solved trajectory's ground track, km.
+   */
   distance_to_ground_track_km?: number | null;
+  /**
+   * Each channel's raw waveform file.
+   */
   waveform_files?: {
     [k: string]: WaveformFile | string;
   };
+  /**
+   * The station's StationXML response file (path, sha256).
+   */
   stationxml_file?: {
     [k: string]: unknown;
   } | null;
+  /**
+   * Pre-event noise: its RMS and frequency band.
+   */
   noise?: {
     [k: string]: unknown;
   } | null;
+  /**
+   * Whether the station's data can be used.
+   */
   usable?: boolean;
+  /**
+   * Why the station was left out, when it was.
+   */
   exclusion_reason?: string | null;
+  /**
+   * Where the station sits relative to the fireball, set before the solve from event.json's terminus and azimuth.
+   */
   aspect?: StationAspect | null;
   [k: string]: unknown;
 }
 /**
- * The station's instrument and its response status.
+ * The station's instrument.
  */
 export interface Instrument {
+  /**
+   * Instrument model.
+   */
   model?: string | null;
+  /**
+   * Channels recorded.
+   */
   channels?: string[];
+  /**
+   * Instrument response: removed (data in physical units), nominal (a nominal gain applied) or none.
+   */
   response_status?: "removed" | "nominal" | "none";
+  /**
+   * Quality of the station metadata: ok, suspect or missing.
+   */
   metadata_quality?: "ok" | "suspect" | "missing";
   [k: string]: unknown;
 }
@@ -2248,13 +2482,37 @@ export interface Instrument {
  * Metadata for one recording channel.
  */
 export interface ChannelDetail {
+  /**
+   * SEED channel code (e.g. 'HHZ').
+   */
   channel: string;
+  /**
+   * SEED location code.
+   */
   location?: string;
+  /**
+   * Sample rate, Hz.
+   */
   sample_rate_hz?: number | null;
+  /**
+   * Sensor axis azimuth, degrees clockwise from north.
+   */
   orientation_azimuth_deg?: number | null;
+  /**
+   * Sensor axis dip, degrees below horizontal.
+   */
   orientation_dip_deg?: number | null;
+  /**
+   * Overall sensitivity (gain).
+   */
   gain?: number | null;
+  /**
+   * Start of the metadata epoch.
+   */
   epoch_start?: string | null;
+  /**
+   * End of the metadata epoch.
+   */
   epoch_end?: string | null;
   [k: string]: unknown;
 }
@@ -2262,15 +2520,45 @@ export interface ChannelDetail {
  * A raw waveform file in the bundle.
  */
 export interface WaveformFile {
+  /**
+   * The file's path inside Loki_output/.
+   */
   path: string;
+  /**
+   * SHA-256 hash of the file, hex.
+   */
   sha256?: string | null;
+  /**
+   * The file's size, bytes.
+   */
   bytes?: number | null;
+  /**
+   * File format (MiniSEED).
+   */
   format?: string;
+  /**
+   * Start of the data, UTC.
+   */
   actual_start?: string | null;
+  /**
+   * End of the data, UTC.
+   */
   actual_end?: string | null;
+  /**
+   * Number of samples.
+   */
   npts?: number | null;
+  /**
+   * Sample rate, Hz.
+   */
   sample_rate_hz?: number | null;
+  /**
+   * Gaps in the data.
+   */
   gap_count?: number;
+  /**
+   * The time window requested, start and end, UTC.
+   */
   requested_window?: [unknown, unknown] | null;
   [k: string]: unknown;
 }
@@ -2282,8 +2570,17 @@ export interface WaveformFile {
  * azimuth tolerance.
  */
 export interface StationAspect {
+  /**
+   * Where the station sits relative to the fireball: front (ahead), broadside (beside) or back (behind); what its waveform should look like.
+   */
   regime: "front" | "broadside" | "back";
+  /**
+   * Angle between the direction of motion and the direction from the terminus to the station, degrees.
+   */
   aspect_deg: number;
+  /**
+   * Whether the regime changes within ±30° of event.json's azimuth.
+   */
   borderline?: boolean;
   [k: string]: unknown;
 }
@@ -2291,61 +2588,167 @@ export interface StationAspect {
  * One approved arrival used in the solve.
  */
 export interface Pick {
+  /**
+   * Pick id; a fragmentation pulse's is the trace's id with ':frag', ':frag2', ... added.
+   */
   pick_id: string;
+  /**
+   * The station's id, NET.STA.
+   */
   station_id: string;
+  /**
+   * Channels picked.
+   */
   channels?: string[];
+  /**
+   * Arrival kind: ballistic, fragmentation, airwave-direct, air-coupled-rayleigh or unknown.
+   */
   phase?: "ballistic" | "fragmentation" | "airwave-direct" | "air-coupled-rayleigh" | "unknown";
+  /**
+   * Acoustic path: direct, tropospheric, stratospheric, thermospheric or unknown.
+   */
   path_type?: "direct" | "tropospheric" | "stratospheric" | "thermospheric" | "unknown";
+  /**
+   * Arrival time, UTC.
+   */
   time_utc: string;
+  /**
+   * Arrival time's 1-sigma, s.
+   */
   time_uncertainty_s: number;
+  /**
+   * Direction the arrival came from, degrees clockwise from north.
+   */
   back_azimuth_deg?: number | null;
+  /**
+   * Back-azimuth's 1-sigma, degrees.
+   */
   back_azimuth_uncertainty_deg?: number | null;
+  /**
+   * Whether the back-azimuth's 180° sense could not be resolved; the solve then uses only the arrival time.
+   */
   back_azimuth_ambiguous?: boolean | null;
+  /**
+   * Incidence angle, degrees from vertical.
+   */
   incidence_deg?: number | null;
+  /**
+   * Incidence angle's 1-sigma, degrees.
+   */
   incidence_uncertainty_deg?: number | null;
+  /**
+   * How linear the particle motion is, 0 to 1 (1: linear).
+   */
   rectilinearity?: number | null;
+  /**
+   * Peak amplitude, in amplitude_unit.
+   */
   amplitude?: number | null;
+  /**
+   * The amplitude's unit.
+   */
   amplitude_unit?: string | null;
+  /**
+   * Dominant frequency, Hz.
+   */
   dominant_freq_hz?: number | null;
+  /**
+   * Signal-to-noise ratio, dB.
+   */
   snr_db?: number | null;
   detector: Detector;
   review?: Review;
+  /**
+   * What the solved trajectory predicts for this pick.
+   */
   predicted?: PickPrediction | null;
+  /**
+   * What the pick supports: 'trajectory', or a fragmentation's id.
+   */
   associated_source?: string | null;
   [k: string]: unknown;
 }
 /**
- * The automatic detector's verdict on a pick.
+ * The automatic detector's verdict.
  */
 export interface Detector {
+  /**
+   * The detector's confidence in the arrival, 0 to 1.
+   */
   confidence: number;
+  /**
+   * The detection method.
+   */
   method?: string;
+  /**
+   * The features the detector computed.
+   */
   features?: {
     [k: string]: unknown;
   };
   [k: string]: unknown;
 }
 /**
- * The analyst's review of a pick.
+ * The analyst's review.
  */
 export interface Review {
+  /**
+   * Review decision: approved, rejected, auto or pending.
+   */
   status?: "approved" | "rejected" | "auto" | "pending";
+  /**
+   * Who reviewed the pick.
+   */
   reviewer?: string | null;
+  /**
+   * When, UTC.
+   */
   reviewed_utc?: string | null;
+  /**
+   * The reviewer's notes.
+   */
   notes?: string | null;
   [k: string]: unknown;
 }
 /**
  * What the solved trajectory predicts for one pick.
+ *
+ * Set as a placeholder when the review is applied (``source_point`` a copy
+ * of event.json's terminus) and replaced by the station's own prediction
+ * once a solve succeeds.
  */
 export interface PickPrediction {
+  /**
+   * Predicted arrival, UTC.
+   */
   time_utc?: string | null;
+  /**
+   * Observed minus predicted arrival time, s.
+   */
   residual_s?: number | null;
+  /**
+   * Celerity of the predicted path: ground distance over travel time, m/s.
+   */
   celerity_mps?: number | null;
+  /**
+   * Where on the solved trajectory the arrival was released (the point that explains the station's arrival in the least travel time).
+   */
   source_point?: PointTime | null;
+  /**
+   * Highest altitude the acoustic ray reaches, metres.
+   */
   turning_height_m?: number | null;
+  /**
+   * Horizontal distance from the station to the release point, metres.
+   */
   ground_distance_m?: number | null;
+  /**
+   * Straight-line (3-D) distance from the station to the release point, metres; set only when the release altitude is ray-traced.
+   */
   slant_distance_m?: number | null;
+  /**
+   * The ray tracer's path type; 'none' when the ray table had no entry, so the release altitude is rough and only the ground distance is reliable.
+   */
   path_type?: string | null;
   [k: string]: unknown;
 }
@@ -2353,12 +2756,21 @@ export interface PickPrediction {
  * A point in space and (optionally) time.
  */
 export interface PointTime {
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
   lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
   lon: number;
   /**
    * Altitude above mean sea level, metres.
    */
   alt_m: number;
+  /**
+   * Time, UTC.
+   */
   time_utc?: string | null;
   [k: string]: unknown;
 }
@@ -2366,58 +2778,154 @@ export interface PointTime {
  * Loki's inversion result.
  */
 export interface Solution {
+  /**
+   * Whether the solve converged.
+   */
   converged?: boolean;
+  /**
+   * The solver.
+   */
   method?: string;
   trajectory: Trajectory;
+  /**
+   * The located fragmentation bursts.
+   */
   fragmentations?: Fragmentation[];
+  /**
+   * The trajectory's ground track.
+   */
   ground_track?: GroundTrackPoint[];
+  /**
+   * The fit's residuals: rms_s (arrival times, s), baz_rms_deg (back-azimuths, degrees), n_picks_used, n_picks_rejected, n_stations_used, azimuthal_gap_deg (largest gap in station azimuths, degrees), condition_number (of the Jacobian; infinite when a direction is undetermined) and linearized_sigma (1-sigma of azimuth_deg, declination_deg, cross_m and alt_m; null when unconstrained).
+   */
   residual_summary?: {
     [k: string]: unknown;
   };
+  /**
+   * The solver's diagnostics: rejected_station_ids, dt0_sigma_s (1-sigma of the timing offset, s), cost (sum of squared weighted residuals) and decel_model.
+   */
   diagnostics?: {
     [k: string]: unknown;
   };
+  /**
+   * How far Loki moved event.json's luminous-flight end: position_offset_m (metres), radiant_offset_deg (degrees), speed_delta_mps (solved minus prior, m/s), dt0_s (the reference time's offset from the prior's, s) and agreement (good: under 3 km and 3°; fair: under 10 km and 8°; else poor).
+   */
   comparison_to_prior?: {
     [k: string]: unknown;
   } | null;
+  /**
+   * The lowest constrained trajectory point, where a dark-flight model takes over.
+   */
   strewn_field_handoff?: PointTime | null;
   [k: string]: unknown;
 }
 /**
- * The solved bolide trajectory.
+ * The solved trajectory.
  */
 export interface Trajectory {
+  /**
+   * The trajectory model.
+   */
   model?: string;
-  reference_point: PointTime;
+  reference_point: PointTime1;
+  /**
+   * Direction of travel, degrees clockwise from north.
+   */
   travel_azimuth_deg: number;
+  /**
+   * Angle of travel above horizontal, degrees (negative when descending).
+   */
   travel_elevation_deg: number;
+  /**
+   * Angle of travel below horizontal, degrees (0 horizontal, 90 vertical); the negative of the elevation.
+   */
   travel_declination_deg?: number | null;
   velocity: Velocity;
   /**
+   * Altitudes the data resolve, low and high, metres above mean sea level; the rest is extrapolated.
+   *
    * @minItems 2
    * @maxItems 2
    */
   constrained_altitude_range_m: [unknown, unknown];
+  /**
+   * The trajectory's ends (upper and lower).
+   */
   endpoints?: {
     [k: string]: PointTime;
   };
+  /**
+   * Samples along the trajectory.
+   */
   path_samples?: PathSample[];
   uncertainty?: TrajectoryUncertainty;
+  /**
+   * The target speed of the Dark Flight Terminus, m/s (3000 by default).
+   */
   dark_flight_speed_mps?: number | null;
+  /**
+   * Dark Flight Terminus: where the object slows to the target speed; absent when even the ballistic model never reaches it.
+   */
   dark_flight_speed_point?: PointTime | null;
+  /**
+   * Whether the Dark Flight Terminus comes from the ballistic model (past the data-constrained segment) rather than the fitted deceleration.
+   */
   dark_flight_speed_point_extrapolated?: boolean | null;
+  /**
+   * Points at 20, 30, 40 and 50 km altitude.
+   */
   altitude_markers?: AltitudeMarker[];
+  /**
+   * The Dark Flight Terminus for each assumed fragment mass; only when the main one came from the ballistic model.
+   */
   dark_flight_termini?: DarkFlightTerminus[];
+  /**
+   * Whether the fitted azimuth is pinned at its search bound (±4 sigma from the prior): the data disagree with the prior.
+   */
   azimuth_at_bound?: boolean;
+  /**
+   * Whether the fitted declination is pinned at its search bound (±4 sigma from the prior): the data disagree with the prior.
+   */
   declination_at_bound?: boolean;
   [k: string]: unknown;
 }
 /**
- * Speed at the reference point and the deceleration model.
+ * A point in space and (optionally) time.
+ */
+export interface PointTime1 {
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
+  lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
+  lon: number;
+  /**
+   * Altitude above mean sea level, metres.
+   */
+  alt_m: number;
+  /**
+   * Time, UTC.
+   */
+  time_utc?: string | null;
+  [k: string]: unknown;
+}
+/**
+ * Speed and deceleration.
  */
 export interface Velocity {
+  /**
+   * Speed at the reference point, m/s.
+   */
   at_reference_mps: number;
+  /**
+   * Deceleration model: none, linear or quadratic-drag.
+   */
   deceleration_model?: string;
+  /**
+   * The model's parameters: decel, the constant deceleration (m/s², linear) or the drag coefficient (1/m, quadratic-drag).
+   */
   params?: {
     [k: string]: unknown;
   };
@@ -2427,32 +2935,77 @@ export interface Velocity {
  * One sample along the solved trajectory.
  */
 export interface PathSample {
+  /**
+   * Time, UTC.
+   */
   t_utc: string;
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
   lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
   lon: number;
+  /**
+   * Altitude above mean sea level, metres.
+   */
   alt_m: number;
+  /**
+   * Speed, m/s.
+   */
   velocity_mps?: number | null;
+  /**
+   * Mach number.
+   */
   mach?: number | null;
   [k: string]: unknown;
 }
 /**
- * Uncertainty of the solved trajectory.
- *
- * ``radiant_sigma_deg`` is the azimuth component only, despite its name
- * (kept for compatibility with Loki).
+ * The trajectory's uncertainty.
  */
 export interface TrajectoryUncertainty {
+  /**
+   * How the uncertainty was found.
+   */
   method?: string;
+  /**
+   * Monte Carlo samples.
+   */
   n_samples?: number | null;
+  /**
+   * The solved parameters, in covariance order.
+   */
   param_names?: string[];
+  /**
+   * The parameters' covariance, in their units.
+   */
   param_covariance?: number[][];
+  /**
+   * Horizontal 1-sigma along the constrained ground track, metres.
+   */
   ground_track_sigma_m?: number[];
+  /**
+   * Travel azimuth's 1-sigma, degrees (azimuth only).
+   */
   radiant_sigma_deg?: number | null;
+  /**
+   * Declination's 1-sigma, degrees.
+   */
   declination_sigma_deg?: number | null;
+  /**
+   * Speed's 1-sigma, m/s.
+   */
   velocity_sigma_mps?: number | null;
+  /**
+   * The Monte Carlo samples (when not in a sidecar).
+   */
   ensemble?: {
     [k: string]: unknown;
   }[];
+  /**
+   * The sidecar file holding the Monte Carlo samples.
+   */
   ensemble_file?: string | null;
   [k: string]: unknown;
 }
@@ -2460,12 +3013,33 @@ export interface TrajectoryUncertainty {
  * A fixed-altitude waypoint (20/30/40/50 km) along the solved trajectory.
  */
 export interface AltitudeMarker {
+  /**
+   * The marker's altitude (20 to 50), km.
+   */
   altitude_km: number;
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
   lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
   lon: number;
+  /**
+   * Altitude above mean sea level, metres.
+   */
   alt_m: number;
+  /**
+   * Time, UTC.
+   */
   time_utc?: string | null;
+  /**
+   * Speed, m/s.
+   */
   velocity_mps?: number | null;
+  /**
+   * Whether the point lies past the data-constrained segment.
+   */
   extrapolated?: boolean;
   [k: string]: unknown;
 }
@@ -2476,12 +3050,33 @@ export interface AltitudeMarker {
  * coarse scan when the true fragment mass is unknown.
  */
 export interface DarkFlightTerminus {
+  /**
+   * The assumed fragment mass, kg.
+   */
   mass_kg: number;
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
   lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
   lon: number;
+  /**
+   * Altitude above mean sea level, metres.
+   */
   alt_m: number;
+  /**
+   * Time, UTC.
+   */
   time_utc?: string | null;
+  /**
+   * Speed there, m/s.
+   */
   velocity_mps?: number | null;
+  /**
+   * Whether the point comes from the ballistic model, past the data-constrained segment (always, for these).
+   */
   extrapolated?: boolean;
   [k: string]: unknown;
 }
@@ -2489,26 +3084,68 @@ export interface DarkFlightTerminus {
  * One located fragmentation burst.
  */
 export interface Fragmentation {
+  /**
+   * The burst's id.
+   */
   id: string;
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
   lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
   lon: number;
+  /**
+   * Altitude above mean sea level, metres.
+   */
   alt_m: number;
+  /**
+   * Time of the burst, UTC.
+   */
   time_utc: string;
   uncertainty?: FragmentationUncertainty;
+  /**
+   * The picks that locate the burst.
+   */
   supporting_picks?: string[];
+  /**
+   * Stations behind the supporting picks.
+   */
   n_stations?: number;
+  /**
+   * Confidence in the burst, 0 to 1.
+   */
   confidence?: number;
+  /**
+   * Rough energy relative to the other bursts.
+   */
   relative_energy?: number | null;
+  /**
+   * Whether this is the latest burst solved: the candidate for the fireball's terminal disruption (the true one may not have been located).
+   */
   is_terminal?: boolean;
   [k: string]: unknown;
 }
 /**
- * Uncertainty of a located fragmentation.
+ * The burst's uncertainty.
  */
 export interface FragmentationUncertainty {
+  /**
+   * Horizontal 1-sigma, metres.
+   */
   horizontal_sigma_m?: number | null;
+  /**
+   * Vertical 1-sigma, metres.
+   */
   vertical_sigma_m?: number | null;
+  /**
+   * Time 1-sigma, s.
+   */
   time_sigma_s?: number | null;
+  /**
+   * The horizontal 1-sigma error ellipse.
+   */
   ellipse?: Ellipse | null;
   [k: string]: unknown;
 }
@@ -2516,8 +3153,17 @@ export interface FragmentationUncertainty {
  * A horizontal 1-sigma error ellipse.
  */
 export interface Ellipse {
+  /**
+   * Semi-major axis, metres.
+   */
   semi_major_m: number;
+  /**
+   * Semi-minor axis, metres.
+   */
   semi_minor_m: number;
+  /**
+   * Semi-major axis direction, degrees clockwise from north.
+   */
   azimuth_deg: number;
   [k: string]: unknown;
 }
@@ -2525,11 +3171,29 @@ export interface Ellipse {
  * One point of the trajectory's ground track.
  */
 export interface GroundTrackPoint {
+  /**
+   * Latitude, decimal degrees, WGS84.
+   */
   lat: number;
+  /**
+   * Longitude, decimal degrees, WGS84, in [-180, 180].
+   */
   lon: number;
+  /**
+   * Time, UTC.
+   */
   t_utc?: string | null;
+  /**
+   * Altitude of the trajectory above this point, metres.
+   */
   alt_m_above?: number | null;
+  /**
+   * constrained (the straight-line fit to the data) or extrapolated (a simple ballistic integration beyond it).
+   */
   segment?: ("constrained" | "extrapolated") | null;
+  /**
+   * Horizontal 1-sigma, metres (constrained segment only).
+   */
   horizontal_sigma_m?: number | null;
   [k: string]: unknown;
 }
@@ -2537,8 +3201,17 @@ export interface GroundTrackPoint {
  * Optional wavefront animation keyframes.
  */
 export interface Wavefronts {
+  /**
+   * The frames' reference time, UTC.
+   */
   reference_time_utc: string;
+  /**
+   * The frames (when not in a sidecar).
+   */
   frames?: WavefrontFrame[];
+  /**
+   * The sidecar file holding the frames.
+   */
   frames_file?: string | null;
   [k: string]: unknown;
 }
@@ -2546,7 +3219,13 @@ export interface Wavefronts {
  * One animation frame of wavefront rings.
  */
 export interface WavefrontFrame {
+  /**
+   * Time after the reference time, s.
+   */
   t_offset_s: number;
+  /**
+   * Each point source's first-arriving wavefront ring, as (lon, lat) vertices, degrees.
+   */
   polygons?: [unknown, unknown][][];
   [k: string]: unknown;
 }
