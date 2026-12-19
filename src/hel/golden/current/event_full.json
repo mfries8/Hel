@@ -1,6 +1,6 @@
 {
   "contract": "hel.event",
-  "contract_version": "1.2",
+  "contract_version": "1.3",
   "event_id": "ExampleFull",
   "luminous_end": {
     "time_utc": "2003-03-27T05:50:26.4Z",
@@ -41,5 +41,12 @@
   "tnt_equivalent_kt": 0.5,
   "finds": [
     {"lat": 41.421572, "lon": -87.598824, "mass_kg": 0.025}
-  ]
+  ],
+  "verified": {
+    "by": "Example Analyst",
+    "verified_utc": "2026-12-19T12:00:00Z",
+    "source": "Example: the published trajectory",
+    "fields": ["luminous_end", "luminous_start"],
+    "note": "An example mark."
+  }
 }

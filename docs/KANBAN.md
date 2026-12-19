@@ -12,6 +12,9 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-017` A verified mark on an event file, `hel.event` 1.3 (released in
+  v2.3.0; Fenrir F-047 writes and respects it).
+  Archive: [H-017](specs/done/H-017-event-verified-mark.md)
 - `H-016` Every `hel.seismo` field described, and the fits' slope and
   intercept (released in v2.2.1; Kvasir K-029 shows them).
   Archive: [H-016](specs/done/H-016-seismo-field-descriptions.md)

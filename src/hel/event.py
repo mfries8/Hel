@@ -20,6 +20,9 @@ Version history:
 - **1.2** (2026-12-04): ``initiation_point``, where a space-debris reentry
   was first located: the start of its track, not the end of luminous flight
   (H-014).
+- **1.3** (2026-12-19): ``verified``, a mark that the analyst checked the
+  file's values against a source (H-017). Writers must not overwrite a
+  verified block without the user's express permission.
 """
 
 from __future__ import annotations
@@ -31,7 +34,7 @@ from pydantic import Field, field_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.event"
-CONTRACT_VERSION = "1.2"
+CONTRACT_VERSION = "1.3"
 SUPPORTED_MAJOR = 1
 
 
@@ -183,6 +186,57 @@ class Find(HelModel):
     mass_kg: float = Field(ge=0.0, description="Recovered mass, kg.")
 
 
+# The blocks a verified mark may cover: the event's own values, not its header.
+VERIFIABLE_FIELDS = (
+    "luminous_end",
+    "initiation_point",
+    "luminous_start",
+    "luminous_trajectory",
+    "entry_speed_mps",
+    "meteorite_properties",
+    "mass_lost_pct",
+    "radar_duration_s",
+    "radar_duration_nexrad_s",
+    "tnt_equivalent_kt",
+    "finds",
+)
+
+
+class Verified(HelModel):
+    """The analyst's mark that the file's values were checked against a source (1.3).
+
+    A writer that would change a covered block (for example, writing a
+    fitted terminus over ``luminous_end``) must not do so without the user's
+    express permission, and must remove the mark when it does: the values are
+    then no longer the verified ones. The previous file keeps the mark.
+    """
+
+    by: str = Field(min_length=1, description="Who checked the values.")
+    verified_utc: UtcDatetime = Field(description="When they were checked (UTC).")
+    source: str = Field(
+        min_length=1,
+        description="What they were checked against: a paper, a catalogue entry, a data set.",
+    )
+    fields: list[str] = Field(
+        min_length=1,
+        description=(
+            "The top-level blocks the mark covers, by their contract names "
+            "(e.g. 'luminous_end'; a legacy 'terminus' block is 'luminous_end')."
+        ),
+    )
+    note: str | None = Field(default=None, description="Anything else about the check.")
+
+    @field_validator("fields")
+    @classmethod
+    def _fields(cls, value: list[str]) -> list[str]:
+        unknown = [name for name in value if name not in VERIFIABLE_FIELDS]
+        if unknown:
+            raise ValueError(
+                f"verified.fields: {', '.join(unknown)} not one of {', '.join(VERIFIABLE_FIELDS)}"
+            )
+        return value
+
+
 class EventDocument(HelModel):
     """A complete ``event.json`` file."""
 
@@ -226,6 +280,13 @@ class EventDocument(HelModel):
         default=None,
         description=(
             "Recovered meteorites. Absent means not recorded; an empty list means none recovered."
+        ),
+    )
+    verified: Verified | None = Field(
+        default=None,
+        description=(
+            "The analyst's mark that the listed blocks were checked against a source "
+            "(1.3). Writers must not overwrite them without the user's express permission."
         ),
     )
 

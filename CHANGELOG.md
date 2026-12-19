@@ -3,6 +3,22 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 2.3.0 (2026-12-19)
+
+Contracts: `hel.event` 1.3 (`hel.radar` 1.4, `hel.seismo` 1.1,
+`hel.results` 2.0 unchanged).
+
+### Added
+
+- `hel.event` 1.3, a MINOR version (H-017, with Fenrir F-047): an optional
+  `verified` block (`Verified`), the analyst's mark that the file's values
+  were checked against a source: `by`, `verified_utc`, `source`, `fields`
+  (the top-level blocks it covers, by contract name; at least one) and an
+  optional `note`. Writers must not overwrite a covered block without the
+  user's express permission, and remove the mark when they do. A legacy
+  file's `verified` block is kept by `hel upgrade`, which writes 1.3.
+  `current/event_full.json` carries an example mark.
+
 ## 2.2.1 (2026-12-13)
 
 Contracts: unchanged (`hel.event` 1.2, `hel.radar` 1.4, `hel.seismo` 1.1,

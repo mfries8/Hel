@@ -139,7 +139,6 @@ def test_a_debris_event_carries_its_initiation_point() -> None:
     assert isinstance(document, EventDocument) and document.initiation_point is not None
     start = document.initiation_point
     assert start.initiation_speed_mps == 7800.0 and start.declination_deg == 1.2
-    assert hel.CONTRACT_VERSIONS["hel.event"] == "1.2"
     meteorite, _ = hel.validate(_golden("current", "event_full.json"))
     assert isinstance(meteorite, EventDocument) and meteorite.initiation_point is None
     older = _golden("current", "event_debris.json")
@@ -152,6 +151,41 @@ def test_a_debris_event_carries_its_initiation_point() -> None:
         bad["initiation_point"][key] = value
         with pytest.raises(ContractValidationError, match=key):
             hel.validate(bad)
+
+
+def test_a_verified_mark_names_who_when_what_and_which_blocks() -> None:
+    # 1.3 (H-017): the analyst's mark that blocks were checked against a source.
+    document, warnings = hel.validate(_golden("current", "event_full.json"))
+    assert isinstance(document, EventDocument) and document.verified is not None
+    mark = document.verified
+    assert mark.by == "Example Analyst" and mark.fields == ["luminous_end", "luminous_start"]
+    assert mark.verified_utc.year == 2026 and warnings == []
+    assert hel.CONTRACT_VERSIONS["hel.event"] == "1.3"
+    unmarked, _ = hel.validate(_golden("current", "event_minimal.json"))
+    assert isinstance(unmarked, EventDocument) and unmarked.verified is None
+    for key, value in (("fields", []), ("fields", ["event_id"]), ("by", ""), ("source", "")):
+        bad = _golden("current", "event_full.json")
+        bad["verified"][key] = value
+        with pytest.raises(ContractValidationError, match=key):
+            hel.validate(bad)
+    bad = _golden("current", "event_full.json")
+    bad["verified"]["verified_utc"] = "2026-12-19T12:00:00"
+    with pytest.raises(ContractValidationError, match="verified_utc"):
+        hel.validate(bad)
+
+
+def test_a_legacy_file_keeps_its_verified_mark_through_the_upgrade() -> None:
+    legacy = _golden("legacy", "event_terminus.json")
+    legacy["verified"] = {
+        "by": "MF",
+        "verified_utc": "2026-12-19T12:00:00Z",
+        "source": "a paper",
+        "fields": ["luminous_end"],
+    }
+    loaded = hel.upgrade_and_validate(legacy)
+    assert isinstance(loaded.document, EventDocument)
+    assert loaded.document.verified is not None and loaded.document.verified.source == "a paper"
+    assert not any("verified" in change for change in loaded.upgrade.changes)
 
 
 # --- hel.radar ----------------------------------------------------------------------

@@ -47,6 +47,10 @@ export interface EventDocument {
    * Recovered meteorites. Absent means not recorded; an empty list means none recovered.
    */
   finds?: Find[] | null;
+  /**
+   * The analyst's mark that the listed blocks were checked against a source (1.3). Writers must not overwrite them without the user's express permission.
+   */
+  verified?: Verified | null;
   [k: string]: unknown;
 }
 /**
@@ -240,6 +244,39 @@ export interface Find {
    * Recovered mass, kg.
    */
   mass_kg: number;
+  [k: string]: unknown;
+}
+/**
+ * The analyst's mark that the file's values were checked against a source (1.3).
+ *
+ * A writer that would change a covered block (for example, writing a
+ * fitted terminus over ``luminous_end``) must not do so without the user's
+ * express permission, and must remove the mark when it does: the values are
+ * then no longer the verified ones. The previous file keeps the mark.
+ */
+export interface Verified {
+  /**
+   * Who checked the values.
+   */
+  by: string;
+  /**
+   * When they were checked (UTC).
+   */
+  verified_utc: string;
+  /**
+   * What they were checked against: a paper, a catalogue entry, a data set.
+   */
+  source: string;
+  /**
+   * The top-level blocks the mark covers, by their contract names (e.g. 'luminous_end'; a legacy 'terminus' block is 'luminous_end').
+   *
+   * @minItems 1
+   */
+  fields: [string, ...string[]];
+  /**
+   * Anything else about the check.
+   */
+  note?: string | null;
   [k: string]: unknown;
 }
 
