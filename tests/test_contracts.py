@@ -377,7 +377,7 @@ def test_results_1x_load_only_through_the_upgrader() -> None:
         hel.validate(older)
     loaded = hel.upgrade_and_validate(older)
     assert isinstance(loaded.document, ResultsDocument) and loaded.warnings == []
-    assert loaded.document.contract_version == "2.0"
+    assert loaded.document.contract_version == "2.1"
     assert loaded.document == hel.validate(_golden("current", "results_full.json"))[0]
 
 
@@ -389,7 +389,7 @@ def test_results_require_the_fitted_terminus() -> None:
 
 
 def test_results_version_is_registered() -> None:
-    assert hel.CONTRACT_VERSIONS["hel.results"] == "2.0"
+    assert hel.CONTRACT_VERSIONS["hel.results"] == "2.1"
 
 
 def test_results_uncertainty_section() -> None:
@@ -483,6 +483,52 @@ def test_results_carry_the_calculations_fenrir_made() -> None:
     ],
 )
 def test_results_reject_bad_new_values(path: tuple[str | int, ...], value: object) -> None:
+    data = _golden("current", "results_full.json")
+    target: Any = data
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    with pytest.raises(ContractValidationError):
+        hel.validate(data)
+
+
+def test_results_name_the_toughness_slope_and_the_regime_fits_size() -> None:
+    # 2.1 (H-018): each regime fit's blips, slope error and scatter, and the
+    # fit the Toughness Index uses; 2.0 files leave them out.
+    document, _ = hel.validate(_golden("current", "results_full.json"))
+    assert isinstance(document, ResultsDocument) and document.forensics is not None
+    rayleigh = document.forensics.rayleigh_fit
+    assert rayleigh is not None and rayleigh.n_points == 6 and rayleigh.rms_log10 == 0.1478
+    toughness = document.forensics.toughness
+    assert toughness is not None and toughness.fit == "rayleigh"
+    assert toughness.slope == rayleigh.slope and toughness.n_points == rayleigh.n_points
+    older = _golden("current", "results_full.json")
+    older["contract_version"] = "2.0"
+    for fit in ("rayleigh_fit", "mie_fit"):
+        for key in ("n_points", "slope_std_error", "rms_log10"):
+            older["forensics"][fit].pop(key)
+    for key in ("fit", "slope", "n_points", "rms_log10", "r2"):
+        older["forensics"]["toughness"].pop(key)
+    document, warnings = hel.validate(older)
+    assert isinstance(document, ResultsDocument) and document.forensics is not None
+    assert warnings == []
+    assert document.forensics.rayleigh_fit is not None
+    assert document.forensics.rayleigh_fit.n_points is None
+    assert document.forensics.toughness is not None and document.forensics.toughness.fit is None
+
+
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [
+        (("forensics", "toughness", "fit"), "mie"),
+        (("forensics", "toughness", "n_points"), 1),
+        (("forensics", "toughness", "rms_log10"), -0.1),
+        (("forensics", "rayleigh_fit", "n_points"), 1),
+        (("forensics", "rayleigh_fit", "slope_std_error"), -0.1),
+        (("forensics", "rayleigh_fit", "rms_log10"), -0.1),
+    ],
+)
+def test_results_reject_bad_regime_fit_values(path: tuple[str, ...], value: object) -> None:
     data = _golden("current", "results_full.json")
     target: Any = data
     for key in path[:-1]:

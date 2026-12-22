@@ -1,6 +1,6 @@
 {
   "contract": "hel.results",
-  "contract_version": "2.0",
+  "contract_version": "2.1",
   "event_id": "PF_2003",
   "run": {
     "run_id": "20261015T120000Z-simple-0a1b2c",

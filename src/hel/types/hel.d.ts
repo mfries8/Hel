@@ -1463,6 +1463,18 @@ export interface RegimeFit {
    * Coefficient of determination.
    */
   r2: number;
+  /**
+   * Blips in the fit (2.1; absent in older files).
+   */
+  n_points?: number | null;
+  /**
+   * Standard error of the slope (2.1; absent with two blips and in older files).
+   */
+  slope_std_error?: number | null;
+  /**
+   * RMS of the fit's residuals in log10 N, dex (2.1; absent in older files).
+   */
+  rms_log10?: number | null;
   [k: string]: unknown;
 }
 /**
@@ -1508,11 +1520,11 @@ export interface Confidence {
   [k: string]: unknown;
 }
 /**
- * The Toughness Index v^2 sin(gamma) / |b| (1.7).
+ * The Toughness Index v^2 sin(gamma) / |b| (1.7; its slope named in 2.1).
  */
 export interface Toughness {
   /**
-   * v^2 sin(gamma) / |b|, with v the cosmic velocity in km/s, gamma the fitted declination and b the power law's slope.
+   * v^2 sin(gamma) / |b|, with v the cosmic velocity in km/s, gamma the fitted declination and b the slope of the fit named by fit.
    */
   value: number;
   /**
@@ -1527,6 +1539,26 @@ export interface Toughness {
    * The declination used. Trajectory angle below horizontal, degrees (90 = vertical).
    */
   declination_deg: number;
+  /**
+   * The slope b used (2.1): 'rayleigh', the Rayleigh regime's fit (forensics.rayleigh_fit), or 'power_law', the fit over every valid blip (forensics.power_law). Absent: 'power_law', as before 2.1.
+   */
+  fit?: ("rayleigh" | "power_law") | null;
+  /**
+   * That fit's slope b (2.1).
+   */
+  slope?: number | null;
+  /**
+   * That fit's blips (2.1).
+   */
+  n_points?: number | null;
+  /**
+   * That fit's RMS residual in log10 N, dex (2.1).
+   */
+  rms_log10?: number | null;
+  /**
+   * That fit's R^2 (2.1).
+   */
+  r2?: number | null;
   [k: string]: unknown;
 }
 /**

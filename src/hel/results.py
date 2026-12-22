@@ -49,6 +49,12 @@ Version history:
   required; ``radar_corrected_landing_lat``/``_lon`` is renamed
   ``blip_anchored_landing_lat``/``_lon`` (H-013, with Fenrir F-076).
   ``hel upgrade`` converts 1.x files.
+- **2.1** (2026-12-22): each regime fit's size and scatter
+  (``forensics.rayleigh_fit``/``mie_fit``: ``n_points``,
+  ``slope_std_error``, ``rms_log10``), and the slope the Toughness Index
+  uses (``forensics.toughness.fit``: ``rayleigh`` or ``power_law``, with
+  that fit's ``slope``, ``n_points``, ``rms_log10`` and ``r2``; H-018, with
+  Fenrir F-086).
 """
 
 from __future__ import annotations
@@ -60,7 +66,7 @@ from pydantic import Field, field_validator
 from hel._base import HelModel, UtcDatetime, check_contract_version
 
 CONTRACT = "hel.results"
-CONTRACT_VERSION = "2.0"
+CONTRACT_VERSION = "2.1"
 SUPPORTED_MAJOR = 2
 
 AnalysisMode = Literal[
@@ -480,6 +486,19 @@ class RegimeFit(HelModel):
         description="The line's log10 N at m = 1 g (its intercept), m in grams."
     )
     r2: float = Field(description="Coefficient of determination.")
+    n_points: int | None = Field(
+        default=None, ge=2, description="Blips in the fit (2.1; absent in older files)."
+    )
+    slope_std_error: float | None = Field(
+        default=None,
+        ge=0.0,
+        description="Standard error of the slope (2.1; absent with two blips and in older files).",
+    )
+    rms_log10: float | None = Field(
+        default=None,
+        ge=0.0,
+        description="RMS of the fit's residuals in log10 N, dex (2.1; absent in older files).",
+    )
 
 
 class Confidence(HelModel):
@@ -503,13 +522,13 @@ class Confidence(HelModel):
 
 
 class Toughness(HelModel):
-    """The Toughness Index v^2 sin(gamma) / |b| (1.7)."""
+    """The Toughness Index v^2 sin(gamma) / |b| (1.7; its slope named in 2.1)."""
 
     value: float = Field(
         ge=0.0,
         description=(
             "v^2 sin(gamma) / |b|, with v the cosmic velocity in km/s, gamma the fitted "
-            "declination and b the power law's slope."
+            "declination and b the slope of the fit named by fit."
         ),
     )
     error: float = Field(ge=0.0, description="Its error from the slope's standard error.")
@@ -517,6 +536,20 @@ class Toughness(HelModel):
     declination_deg: float = Field(
         ge=0.0, le=90.0, description="The declination used. " + _DECLINATION
     )
+    fit: Literal["rayleigh", "power_law"] | None = Field(
+        default=None,
+        description=(
+            "The slope b used (2.1): 'rayleigh', the Rayleigh regime's fit "
+            "(forensics.rayleigh_fit), or 'power_law', the fit over every valid blip "
+            "(forensics.power_law). Absent: 'power_law', as before 2.1."
+        ),
+    )
+    slope: float | None = Field(default=None, description="That fit's slope b (2.1).")
+    n_points: int | None = Field(default=None, ge=2, description="That fit's blips (2.1).")
+    rms_log10: float | None = Field(
+        default=None, ge=0.0, description="That fit's RMS residual in log10 N, dex (2.1)."
+    )
+    r2: float | None = Field(default=None, description="That fit's R^2 (2.1).")
 
 
 class DecadeCount(HelModel):

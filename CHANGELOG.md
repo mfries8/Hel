@@ -3,6 +3,22 @@
 All notable changes to Hel. Versions follow `MAJOR.MINOR.PATCH` for the
 package. Each release lists the contract versions it defines.
 
+## 2.4.0 (2026-12-22)
+
+Contracts: `hel.results` 2.1 (`hel.event` 1.3, `hel.radar` 1.4,
+`hel.seismo` 1.1 unchanged).
+
+### Added
+
+- `hel.results` 2.1, a MINOR version (H-018, with Fenrir F-086): each
+  regime fit (`forensics.rayleigh_fit`, `mie_fit`) may give its blips
+  (`n_points`, at least 2), its slope's standard error (`slope_std_error`)
+  and its scatter (`rms_log10`, the RMS residual in log10 N). The Toughness
+  Index names the slope it uses (`forensics.toughness.fit`: `rayleigh` or
+  `power_law`; absent means `power_law`, as in 2.0) and gives that fit's
+  `slope`, `n_points`, `rms_log10` and `r2`. `current/results_full.json`
+  carries them.
+
 ## 2.3.0 (2026-12-19)
 
 Contracts: `hel.event` 1.3 (`hel.radar` 1.4, `hel.seismo` 1.1,

@@ -11,7 +11,7 @@ units and reference direction; this page states the rules once.
 | `hel.event` | `event.json` | the analyst, tools | Fenrir, Loki, Kvasir, Fenrir-SpaceDebris, Loki-SpaceDebris | 1.3 |
 | `hel.radar` | `RADAR_*.json` | Gjallerhorn | Fenrir | 1.4 |
 | `hel.seismo` | `Loki_output/seismo.json` | Loki | Fenrir | 1.1 |
-| `hel.results` | `results.json` (a Fenrir run's outputs) | Fenrir | Fenrir's frontend, Kvasir, other apps | 2.0 |
+| `hel.results` | `results.json` (a Fenrir run's outputs) | Fenrir | Fenrir's frontend, Kvasir, other apps | 2.1 |
 
 - Every file begins with `"contract": "hel.<name>"` and
   `"contract_version": "MAJOR.MINOR"`.

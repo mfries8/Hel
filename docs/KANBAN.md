@@ -12,6 +12,8 @@ Workflow rules: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Done
 
+- `H-018` The Rayleigh fit's size and scatter, and the Toughness Index's
+  slope, `hel.results` 2.1 (released in v2.4.0; Fenrir F-086 writes them).
 - `H-017` A verified mark on an event file, `hel.event` 1.3 (released in
   v2.3.0; Fenrir F-047 writes and respects it).
   Archive: [H-017](specs/done/H-017-event-verified-mark.md)

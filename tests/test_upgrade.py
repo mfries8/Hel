@@ -303,7 +303,7 @@ def test_radar_oldest_per_product_times_are_converted_and_empties_dropped() -> N
 def test_results_1x_landing_is_the_blip_anchored_site_in_every_mode() -> None:
     legacy = _read("legacy", "results_1_x.json")
     result = upgrade_results(legacy)
-    assert result.layout == "1.x" and result.document["contract_version"] == "2.0"
+    assert result.layout == "1.x" and result.document["contract_version"] == "2.1"
     for old, new in zip(legacy["blips"], result.document["blips"], strict=True):
         assert "radar_corrected_landing_lat" not in new
         site = (old["radar_corrected_landing_lat"], old["radar_corrected_landing_lon"])
@@ -313,7 +313,7 @@ def test_results_1x_landing_is_the_blip_anchored_site_in_every_mode() -> None:
     # blip it left without a landing, are both reported.
     assert "(3 blips)" in result.changes[0]
     assert "on 2 blips" in result.changes[1] and "Centerline Alignment" in result.changes[1]
-    assert "1.0 -> 2.0" in result.changes[2]
+    assert "1.0 -> 2.1" in result.changes[2]
 
 
 def test_results_other_majors_are_left_for_validation_to_refuse() -> None:
